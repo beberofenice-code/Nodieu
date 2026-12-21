@@ -121,6 +121,7 @@ public class MainActivity extends Activity {
     private final TextView[] navBadges = new TextView[3];
     private final TextView[] navLabels = new TextView[3];
     private VideoAdapter adapter;
+    private SphereMenu sphereMenu;
 
     // Detail sheet currently open (if any) and how to redraw it after a change.
     private Dialog sheet;
@@ -222,6 +223,9 @@ public class MainActivity extends Activity {
         searchBtn = findViewById(R.id.searchBtn);
         sortBtn = findViewById(R.id.sortBtn);
         fab = (ImageButton) findViewById(R.id.fab);
+        sphereMenu = new SphereMenu(this, (FrameLayout) findViewById(R.id.root), new SphereMenu.Host() {
+            @Override public void onHomeColorChanged() { applyChrome(currentFolder == null); }
+        });
         backBtn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { goHome(); }
         });
@@ -371,6 +375,7 @@ public class MainActivity extends Activity {
         if (sheet != null) sheet.dismiss();
         if (panel != null) panel.dismiss();
         if (quick != null) quick.dismiss();
+        if (sphereMenu != null) sphereMenu.dismiss();
         thumbExecutor.shutdownNow();
     }
 
@@ -402,6 +407,7 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (sphereMenu != null && sphereMenu.onBack()) return;
         if (searchRow.getVisibility() == View.VISIBLE) { toggleSearch(false); return; }
         if (currentFolder != null) { goHome(); return; }
         super.onBackPressed();
@@ -1380,6 +1386,7 @@ public class MainActivity extends Activity {
         ((FrameLayout.LayoutParams) fabWrap.getLayoutParams()).bottomMargin = dp(atHome ? 8 : 68);
         ((FrameLayout.LayoutParams) snack.getLayoutParams()).bottomMargin = dp(atHome ? 24 : 84);
         fabWrap.requestLayout();
+        if (sphereMenu != null) sphereMenu.setVisible(atHome);
 
         if (atHome) {
             headerTitle.setText("Nodieu");
@@ -1406,14 +1413,15 @@ public class MainActivity extends Activity {
         headerLogo.setVisibility(light ? View.VISIBLE : View.GONE);
         fab.setBackgroundResource(light ? R.drawable.fab_violet : R.drawable.fab_bg);
         fabGlow.setBackgroundResource(light ? R.drawable.fab_glow_violet : R.drawable.fab_glow);
-        findViewById(R.id.root).setBackgroundColor(color(light ? R.color.home_bg : R.color.bg));
+        findViewById(R.id.root).setBackgroundColor(light ? SphereMenu.homeBase(this) : color(R.color.bg));
+        home.setBackground(SphereMenu.homeBackground(this));
         emptyTitle.setTextColor(color(light ? R.color.home_text : R.color.text));
         emptyText.setTextColor(color(light ? R.color.home_muted : R.color.muted));
         emptyIcon.setBackgroundResource(light ? R.drawable.empty_circle_light : R.drawable.action_circle);
         emptyIcon.setColorFilter(color(light ? R.color.home_muted : R.color.muted));
         Window w = getWindow();
         w.setStatusBarColor(light ? 0xFF4C1D95 : color(R.color.bg));
-        w.setNavigationBarColor(color(light ? R.color.home_bg : R.color.surface));
+        w.setNavigationBarColor(light ? SphereMenu.homeBase(this) : color(R.color.surface));
         View decor = w.getDecorView();
         int flags = decor.getSystemUiVisibility();
         int lightBars = 0;

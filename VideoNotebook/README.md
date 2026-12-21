@@ -6,6 +6,10 @@ A black home screen with premium violet folder cards, and a dark poster-style li
 
 ## Features
 - **Folders**: the home screen shows your folders as wide cards with their names. **Tagalog Dub** folders are premium blue, **English Dub** folders are premium red, and **Geography** folders are green with a globe logo (a *Geography* folder is created for you once). Tap one to see its videos; ← goes back. Create with **+ New folder** or the folder button; long-press (or ⋮) a folder to rename, change type, or delete it (its videos move to *Unsorted*, nothing is deleted). Move a video with **Folder** in its detail sheet or *Move to folder* in its quick menu.
+- **Rainbow sphere**: a softly turning, glowing rainbow sphere floats in the bottom-left of the home screen. Tap it and three numbered spheres fly out:
+  1. **Facebook links** – its own screen with your Facebook pages, groups and profiles. Tap one (or **Open**) to open it in Facebook; tap the circle to tick it off; long-press to edit or remove; **+ Add link** to add more.
+  2. **Code box set up** – its own screen with numbered boxes. Paste a text into each one and tap **Copy** to copy it back anytime. Saved automatically; **+ Add box** for more, long-press a number to remove a box.
+  3. **Customization color** – no screen of its own: a color row floats on the main screen. Pick Default (black), Red, Orange, Green, Blue, Violet or Pink to tint the home screen.
 - **Poster grid**: 3 columns on phones (4–6 on tablets). The header button switches between poster grid, large grid and list.
 - **Bottom navigation**: All / Not Yet / Published, each with a live count.
 - **+ button**: add any video from your phone. There is **no size limit** (500 MB, 2 GB…), because the app links to the video instead of copying it.
