@@ -13,6 +13,8 @@ public class Folder {
     public String name;
     public String type = TAGALOG;
     public long createdAt;
+    /** Caption and hashtags copied to the clipboard when you post a video from this folder. */
+    public String caption = "";
 
     public boolean isEnglish() { return ENGLISH.equals(type); }
 
@@ -29,6 +31,7 @@ public class Folder {
         o.put("name", name);
         o.put("type", type);
         o.put("createdAt", createdAt);
+        o.put("caption", caption);
         return o;
     }
 
@@ -38,6 +41,7 @@ public class Folder {
         f.name = o.optString("name");
         f.type = o.optString("type", TAGALOG);
         f.createdAt = o.optLong("createdAt");
+        f.caption = o.optString("caption", "");
         return f;
     }
 }

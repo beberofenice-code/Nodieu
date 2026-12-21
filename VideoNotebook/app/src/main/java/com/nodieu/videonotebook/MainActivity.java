@@ -73,7 +73,10 @@ import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
 
-    private static final int REQ_PICK = 1;
+    private static final int REQ_PICK = 1, REQ_BACKUP = 2, REQ_RESTORE = 3;
+    static final String ACTION_CODE_BOX = "com.nodieu.videonotebook.CODE_BOX";
+    static final String ACTION_LINKS = "com.nodieu.videonotebook.LINKS";
+    static final String ACTION_UP_NEXT = "com.nodieu.videonotebook.UP_NEXT";
 
     // Bottom-nav tabs
     private static final int TAB_ALL = 0, TAB_DRAFT = 1, TAB_PUB = 2;
@@ -122,6 +125,7 @@ public class MainActivity extends Activity {
     private final TextView[] navLabels = new TextView[3];
     private VideoAdapter adapter;
     private SphereMenu sphereMenu;
+    private View moreBtn;
 
     // Detail sheet currently open (if any) and how to redraw it after a change.
     private Dialog sheet;
@@ -224,8 +228,14 @@ public class MainActivity extends Activity {
         sortBtn = findViewById(R.id.sortBtn);
         fab = (ImageButton) findViewById(R.id.fab);
         sphereMenu = new SphereMenu(this, (FrameLayout) findViewById(R.id.root), new SphereMenu.Host() {
-            @Override public void onHomeColorChanged() { applyChrome(currentFolder == null); }
+            @Override public void onHomeColorChanged() { applyChrome(currentFolder == null); refresh(); }
         });
+        moreBtn = findViewById(R.id.moreBtn);
+        moreBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { showMoreMenu(v); }
+        });
+        Reminders.ensureChannel(this);
+        Reminders.schedule(this);
         backBtn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { goHome(); }
         });
@@ -356,6 +366,7 @@ public class MainActivity extends Activity {
         });
 
         setViewMode(viewMode, false);
+        handleShortcut(getIntent());
         showScreen(false);
         setTab(tab, false);
 
@@ -364,6 +375,202 @@ public class MainActivity extends Activity {
             main.postDelayed(new Runnable() {
                 @Override public void run() { showSnack("Tip: swipe up on a poster to tick its platforms", null, null); }
             }, 800);
+        }
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        // Coming back from posting to Facebook/YouTube: no lock, so the "Posted?" question shows.
+        if (pendingPostVideo == null) AppLock.onStart(this);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        AppLock.onStop();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        handleShortcut(intent);
+    }
+
+    /** Home screen shortcuts (long-press the Nodieu icon). */
+    private void handleShortcut(Intent intent) {
+        if (intent == null || intent.getAction() == null) return;
+        final String a = intent.getAction();
+        intent.setAction(null);
+        main.postDelayed(new Runnable() {
+            @Override public void run() {
+                if (isFinishing()) return;
+                AppLock.whenUnlocked(new Runnable() {
+                    @Override public void run() {
+                        if (ACTION_CODE_BOX.equals(a)) sphereMenu.openCodes();
+                        else if (ACTION_LINKS.equals(a)) sphereMenu.openLinks();
+                        else if (ACTION_UP_NEXT.equals(a)) openUpNext();
+                    }
+                });
+            }
+        }, 300);
+    }
+
+    /** Opens the first folder that still has a video to post, with that video's quick panel. */
+    private void openUpNext() {
+        List<String> ids = new ArrayList<String>();
+        for (Folder f : folders) ids.add(f.id);
+        ids.add("");
+        for (String id : ids) {
+            final VideoItem v = nextUp(id);
+            if (v == null) continue;
+            if (!id.equals(currentFolder)) openFolder(id);
+            main.postDelayed(new Runnable() {
+                @Override public void run() { if (!isFinishing()) openQuickSheet(v); }
+            }, 250);
+            return;
+        }
+        showSnack("Everything is published — nice work!", null, null);
+    }
+
+    // =====================================================================
+    // Home "more" menu: backup, restore, statistics, reminder, app lock
+    // =====================================================================
+
+    private void showMoreMenu(View anchor) {
+        PopupMenu pm = new PopupMenu(this, anchor, Gravity.END);
+        pm.getMenu().add(0, 1, 0, "Statistics");
+        pm.getMenu().add(0, 2, 1, "Daily reminder…");
+        pm.getMenu().add(0, 3, 2, "App lock…");
+        pm.getMenu().add(0, 4, 3, "Back up to a file");
+        pm.getMenu().add(0, 5, 4, "Restore from a backup");
+        pm.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
+            @Override public boolean onMenuItemClick(MenuItem item) {
+                switch (item.getItemId()) {
+                    case 1: Stats.show(MainActivity.this, sphereMenu, videos, folders); return true;
+                    case 2: showReminderSettings(); return true;
+                    case 3: AppLock.showSettings(MainActivity.this); return true;
+                    case 4: startBackup(); return true;
+                    case 5: startRestore(); return true;
+                }
+                return false;
+            }
+        });
+        pm.show();
+    }
+
+    private void showReminderSettings() {
+        final boolean on = Reminders.enabled(this);
+        final int t = Reminders.time(this);
+        Calendar c = Calendar.getInstance();
+        c.set(Calendar.HOUR_OF_DAY, t / 60);
+        c.set(Calendar.MINUTE, t % 60);
+        String time = DateFormat.getTimeFormat(this).format(c.getTime());
+        new AlertDialog.Builder(this)
+                .setTitle("Daily reminder")
+                .setItems(new String[]{
+                        "Reminder: " + (on ? "On" : "Off") + "  (tap to turn " + (on ? "off" : "on") + ")",
+                        "Time: " + time,
+                        "Show today’s plan now"}, new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int which) {
+                        if (which == 0) {
+                            Reminders.set(MainActivity.this, !on, t);
+                            showSnack(!on ? "Daily reminder on" : "Daily reminder off", null, null);
+                        } else if (which == 1) {
+                            new android.app.TimePickerDialog(MainActivity.this, new android.app.TimePickerDialog.OnTimeSetListener() {
+                                @Override public void onTimeSet(android.widget.TimePicker tp, int h, int m) {
+                                    Reminders.set(MainActivity.this, true, h * 60 + m);
+                                    showSnack("Reminder set", null, null);
+                                }
+                            }, t / 60, t % 60, DateFormat.is24HourFormat(MainActivity.this)).show();
+                        } else {
+                            String[] s = Reminders.summary(MainActivity.this);
+                            new AlertDialog.Builder(MainActivity.this)
+                                    .setTitle(s == null ? "Nothing planned for today" : s[0])
+                                    .setMessage(s == null ? "Set a planned date on a video (Edit → Planned date) and you’ll get a reminder that day." : s[1])
+                                    .setPositiveButton("OK", null)
+                                    .show();
+                        }
+                    }
+                })
+                .show();
+    }
+
+    private void startBackup() {
+        Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("application/json");
+        i.putExtra(Intent.EXTRA_TITLE, "Nodieu-backup-" + DateFormat.format("yyyy-MM-dd", new Date()) + ".json");
+        try {
+            startActivityForResult(i, REQ_BACKUP);
+        } catch (ActivityNotFoundException e) {
+            toast("No file manager found on this phone.");
+        }
+    }
+
+    private void startRestore() {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("*/*");
+        try {
+            startActivityForResult(i, REQ_RESTORE);
+        } catch (ActivityNotFoundException e) {
+            toast("No file manager found on this phone.");
+        }
+    }
+
+    private void writeBackup(Uri uri) {
+        java.io.OutputStream out = null;
+        try {
+            out = getContentResolver().openOutputStream(uri, "w");
+            if (out == null) throw new java.io.IOException();
+            out.write(Backup.export(this).getBytes("UTF-8"));
+            showSnack("Backup saved ✓", null, null);
+        } catch (Exception e) {
+            toast("Couldn't save the backup.");
+        } finally {
+            try { if (out != null) out.close(); } catch (Exception ignored) { }
+        }
+    }
+
+    private void readBackup(Uri uri) {
+        final String json;
+        java.io.InputStream in = null;
+        try {
+            in = getContentResolver().openInputStream(uri);
+            if (in == null) throw new java.io.IOException();
+            java.io.ByteArrayOutputStream buf = new java.io.ByteArrayOutputStream();
+            byte[] b = new byte[8192];
+            int n;
+            while ((n = in.read(b)) > 0) {
+                buf.write(b, 0, n);
+                if (buf.size() > 20 * 1024 * 1024) throw new java.io.IOException();
+            }
+            json = buf.toString("UTF-8");
+            String what = Backup.describe(json);
+            new AlertDialog.Builder(this)
+                    .setTitle("Restore this backup?")
+                    .setMessage(what + "\n\nIt replaces everything in Nodieu now (videos, folders, links, code boxes and colors). "
+                            + "Your video files are not touched. If you reinstalled the app, some videos may need to be added again to play.")
+                    .setPositiveButton("Restore", new DialogInterface.OnClickListener() {
+                        @Override public void onClick(DialogInterface d, int which) {
+                            try {
+                                if (snackCommit != null) { snackCommit.run(); snackCommit = null; }
+                                Backup.restore(MainActivity.this, json);
+                                Reminders.schedule(MainActivity.this);
+                                toast("Backup restored");
+                                recreate();
+                            } catch (Exception e) {
+                                toast("Couldn't restore this backup.");
+                            }
+                        }
+                    })
+                    .setNegativeButton("Cancel", null)
+                    .show();
+        } catch (Exception e) {
+            toast("That file isn't a Nodieu backup.");
+        } finally {
+            try { if (in != null) in.close(); } catch (Exception ignored) { }
         }
     }
 
@@ -643,6 +850,7 @@ public class MainActivity extends Activity {
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         i.addCategory(Intent.CATEGORY_OPENABLE);
         i.setType("video/*");
+        i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
         i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
         try {
             startActivityForResult(i, REQ_PICK);
@@ -654,8 +862,48 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode != REQ_PICK || resultCode != RESULT_OK || data == null || data.getData() == null) return;
-        Uri uri = data.getData();
+        if (resultCode != RESULT_OK || data == null) return;
+        if (requestCode == REQ_BACKUP && data.getData() != null) { writeBackup(data.getData()); return; }
+        if (requestCode == REQ_RESTORE && data.getData() != null) { readBackup(data.getData()); return; }
+        if (requestCode != REQ_PICK) return;
+        List<Uri> uris = new ArrayList<Uri>();
+        if (data.getClipData() != null) {
+            for (int k = 0; k < data.getClipData().getItemCount(); k++) {
+                Uri u = data.getClipData().getItemAt(k).getUri();
+                if (u != null) uris.add(u);
+            }
+        } else if (data.getData() != null) {
+            uris.add(data.getData());
+        }
+        if (uris.isEmpty()) return;
+        if (uris.size() == 1) {
+            VideoItem v = makeVideo(uris.get(0));
+            if (v == null) showSnack("That video is already in your library", null, null);
+            else showEditDialog(v, true);
+            return;
+        }
+        // Many videos at once: add them all to this folder, in the order picked.
+        final List<VideoItem> added = new ArrayList<VideoItem>();
+        int skipped = 0;
+        for (Uri u : uris) {
+            VideoItem v = makeVideo(u);
+            if (v == null) { skipped++; continue; }
+            videos.add(v);
+            added.add(v);
+        }
+        save();
+        showSnack("Added " + added.size() + (added.size() == 1 ? " video" : " videos")
+                + (skipped > 0 ? " (" + skipped + " already here)" : ""), added.isEmpty() ? null : new Runnable() {
+            @Override public void run() {
+                videos.removeAll(added);
+                for (VideoItem v : added) releaseAccess(v);
+                save();
+            }
+        }, null);
+    }
+
+    /** A new video for this file, or null when it is already in the library. */
+    private VideoItem makeVideo(Uri uri) {
         try {
             // Keep access to the video after the phone restarts.
             getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -664,10 +912,7 @@ public class MainActivity extends Activity {
         }
 
         for (VideoItem v : videos) {
-            if (uri.toString().equals(v.uri)) {
-                showSnack("That video is already in your library", null, null);
-                return;
-            }
+            if (uri.toString().equals(v.uri)) return null;
         }
 
         String name = "Untitled video";
@@ -696,7 +941,7 @@ public class MainActivity extends Activity {
         v.folderId = currentFolder == null ? "" : currentFolder;
         v.sizeBytes = size;
         v.createdAt = System.currentTimeMillis();
-        showEditDialog(v, true);
+        return v;
     }
 
     // =====================================================================
@@ -1381,6 +1626,7 @@ public class MainActivity extends Activity {
         searchBtn.setVisibility(atHome ? View.GONE : View.VISIBLE);
         viewBtn.setVisibility(atHome ? View.GONE : View.VISIBLE);
         sortBtn.setVisibility(atHome ? View.GONE : View.VISIBLE);
+        moreBtn.setVisibility(atHome ? View.VISIBLE : View.GONE);
         fab.setImageResource(atHome ? R.drawable.ic_folder_add : R.drawable.ic_add);
         fab.setContentDescription(atHome ? "New folder" : "Add video");
         ((FrameLayout.LayoutParams) fabWrap.getLayoutParams()).bottomMargin = dp(atHome ? 8 : 68);
@@ -1463,7 +1709,7 @@ public class MainActivity extends Activity {
             int barRes = f.isGeography() ? R.drawable.bar_teal : f.isEnglish() ? R.drawable.bar_red : R.drawable.bar_blue;
             int typeColor = color(f.isGeography() ? R.color.geography : f.isEnglish() ? R.color.english : R.color.tagalog);
             View card = folderCard(tileRes, f.isGeography() ? R.drawable.ic_globe : R.drawable.ic_folder,
-                    typeColor, barRes, f.typeLabel(), f.name, total, pub, i++);
+                    typeColor, barRes, f.typeLabel(), f.name, total, pub, i++, nextUp(f.id));
             card.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View b) { openFolder(f.id); }
             });
@@ -1480,7 +1726,7 @@ public class MainActivity extends Activity {
         }
         if (unsorted > 0) {
             View card = folderCard(R.drawable.tile_gray, R.drawable.ic_inbox, color(R.color.home_muted),
-                    R.drawable.bar_gray, "NOT IN A FOLDER", "Unsorted", unsorted, unsortedPub, i);
+                    R.drawable.bar_gray, "NOT IN A FOLDER", "Unsorted", unsorted, unsortedPub, i, nextUp(""));
             card.findViewById(R.id.fMore).setVisibility(View.INVISIBLE);
             card.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View b) { openFolder(""); }
@@ -1489,8 +1735,18 @@ public class MainActivity extends Activity {
     }
 
     private View folderCard(int tileRes, int icon, int typeColor, int barRes, String type, String name,
-                            int total, int pub, int index) {
+                            int total, int pub, int index, VideoItem next) {
         View card = LayoutInflater.from(this).inflate(R.layout.item_folder, folderList, false);
+        android.graphics.drawable.Drawable tinted = SphereMenu.folderCard(this);
+        if (tinted != null) card.setBackground(tinted);
+        TextView nextView = (TextView) card.findViewById(R.id.fNext);
+        if (next != null && total > 0) {
+            nextView.setText(dotLabel(0xFFA78BFA, "Up next: " + next.title));
+            nextView.setVisibility(View.VISIBLE);
+        } else if (total > 0 && pub == total) {
+            nextView.setText(dotLabel(0xFF10B981, "All published"));
+            nextView.setVisibility(View.VISIBLE);
+        }
         card.findViewById(R.id.fTile).setBackgroundResource(tileRes);
         ((ImageView) card.findViewById(R.id.fIcon)).setImageResource(icon);
         TextView typeView = (TextView) card.findViewById(R.id.fType);
@@ -1517,18 +1773,47 @@ public class MainActivity extends Activity {
         PopupMenu pm = new PopupMenu(this, anchor, Gravity.END);
         pm.getMenu().add(0, 1, 0, "Open");
         pm.getMenu().add(0, 2, 1, "Rename / change type");
-        pm.getMenu().add(0, 3, 2, "Delete folder");
+        pm.getMenu().add(0, 4, 2, "Caption & hashtags");
+        pm.getMenu().add(0, 3, 3, "Delete folder");
         pm.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
             @Override public boolean onMenuItemClick(MenuItem item) {
                 switch (item.getItemId()) {
                     case 1: openFolder(f.id); return true;
                     case 2: showFolderDialog(f); return true;
                     case 3: confirmDeleteFolder(f); return true;
+                    case 4: showCaptionDialog(f); return true;
                 }
                 return false;
             }
         });
         pm.show();
+    }
+
+    /** The caption + hashtags that get copied when posting a video from this folder. */
+    private void showCaptionDialog(final Folder f) {
+        final EditText field = new EditText(this);
+        field.setText(f.caption);
+        field.setHint("e.g. Bagong episode! ✨\n#TagalogDub #Animation");
+        field.setMinLines(4);
+        field.setGravity(Gravity.TOP | Gravity.START);
+        field.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        FrameLayout box = new FrameLayout(this);
+        box.setPadding(dp(20), dp(4), dp(20), 0);
+        box.addView(field);
+        new AlertDialog.Builder(this)
+                .setTitle("Caption for “" + f.name + "”")
+                .setMessage("When you tap Post on a video in this folder, this text is copied. Just paste it in Facebook or YouTube. Use {title} for the video's title.")
+                .setView(box)
+                .setPositiveButton("Save", new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int which) {
+                        f.caption = field.getText().toString().trim();
+                        saveFolders();
+                        showSnack(f.caption.isEmpty() ? "Caption removed" : "Caption saved", null, null);
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     /** Create (f == null) or edit a folder: name + Tagalog Dub (blue) / English Dub (red). */
@@ -1904,6 +2189,13 @@ public class MainActivity extends Activity {
         }
 
         Uri uri = Uri.parse(v.uri);
+        Folder folder = findFolder(v.folderId);
+        String caption = folder == null || folder.caption == null ? "" : folder.caption.replace("{title}", v.title == null ? "" : v.title);
+        if (!caption.isEmpty()) {
+            android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("Caption", caption));
+            Toast.makeText(this, "Caption copied — paste it in " + platform, Toast.LENGTH_LONG).show();
+        }
         pendingPostVideo = v.id;
         pendingPostPlatform = platform;
         for (String pkg : packages) {
@@ -1911,6 +2203,7 @@ public class MainActivity extends Activity {
             i.setType("video/*");
             i.putExtra(Intent.EXTRA_STREAM, uri);
             i.setClipData(android.content.ClipData.newRawUri(v.title, uri));
+            if (!caption.isEmpty()) i.putExtra(Intent.EXTRA_TEXT, caption);
             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             i.setPackage(pkg);
             try {

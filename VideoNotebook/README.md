@@ -18,6 +18,16 @@ A black home screen with premium violet folder cards, and a dark poster-style li
 - **Post directly**: every video starts with Facebook and YouTube in its swipe-up panel. Tap **Post** on a row and Nodieu opens that app with the video already attached; when you come back it asks if you posted it and ticks the box.
 - **Up next**: following your arranged order, the first unpublished video in each folder gets a violet **Up next** badge. The panel shows *Video 3 of 7* and a **Next video ›** button that jumps to the next one, so you never hunt through your files.
 - **Long-press a poster** (or tap its ⋮) to open the clean blue **quick panel**: it shows if the video is *Up next* and *Video n of m*, two big **Facebook** and **YouTube** cards (tap to post straight to that app; the small ✗/✓ box marks it posted), a **Next video ›** button, and Publish / Details / Edit / Folder / Share / Remove.
+- **More menu (⋮ on the home screen)**:
+  - **Statistics** – posts this week, your posting streak (and best streak), posts per platform and progress per folder.
+  - **Daily reminder** – a phone notification at the time you choose (9:00 AM by default) listing videos planned for today and overdue ones. Turn it off or change the time here, or tap *Show today's plan now*.
+  - **App lock** – a 4–8 digit PIN (plus fingerprint on Android 9+). Lock the whole app, or only Facebook links & Code box. The PIN is never put in backups.
+  - **Back up to a file / Restore from a backup** – saves videos, folders, captions, Facebook links, code boxes, colors and settings to one `.json` file (e.g. in Downloads) and loads it back. Your video files are never touched.
+- **Captions & hashtags per folder**: long-press a folder (or ⋮) → *Caption & hashtags*. When you tap **Post** on a video in that folder, the caption is copied so you just paste it. `{title}` is replaced with the video's title.
+- **Add many videos at once**: in the file picker, long-press to select several videos; they're all added to the folder in the order picked.
+- **Folder cards** show the *Up next* video (or *All published*) under the progress bar, and take on your home screen color.
+- **Sphere shortcut**: long-press the rainbow sphere to jump straight to the Code box.
+- **Home screen shortcuts**: long-press the Nodieu app icon for *Up next*, *Code box* and *Facebook links*.
 - **Search** titles, and **sort** by my order, date added, date posted, planned date, name or file size.
 - **Undo** after adding, removing, or changing published status.
 - **Platform** (TikTok, YouTube, Facebook, Instagram, X, Snapchat, or your own) and **planned posting date** with Today / Tomorrow / Overdue reminders.

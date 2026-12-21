@@ -91,6 +91,15 @@ public class SphereMenu {
                 if (overlay != null) close(); else openMenu();
             }
         });
+        // Long-press: straight to the Code box.
+        main.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override public boolean onLongClick(View v) {
+                v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+                close();
+                openCodes();
+                return true;
+            }
+        });
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(dp(92), dp(92), Gravity.BOTTOM | Gravity.START);
         lp.leftMargin = dp(6);
         lp.bottomMargin = dp(6);
@@ -129,6 +138,19 @@ public class SphereMenu {
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{mix(col, BASE, 0.46f), mix(col, BASE, 0.2f), BASE});
         return g;
+    }
+
+    /** Folder card background tinted with the chosen home color, or null to keep the default violet card. */
+    public static Drawable folderCard(Context c) {
+        int col = homeColor(c);
+        if (col == 0) return null;
+        float d = c.getResources().getDisplayMetrics().density;
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.BR_TL,
+                new int[]{mix(col, 0xFF2E1065, 0.55f), mix(col, 0xFF1E0E40, 0.3f), mix(col, BASE, 0.12f)});
+        g.setCornerRadius(20 * d);
+        g.setStroke((int) Math.max(1, d), mix(col, 0xFF5B4699, 0.5f));
+        return new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(0x33FFFFFF), g, null);
     }
 
     /** Darker base color for the navigation bar etc. */
@@ -346,7 +368,7 @@ public class SphereMenu {
     // =====================================================================
 
     /** Opens a full screen with a violet header. Returns the body to fill. */
-    private LinearLayout openScreen(int n, String title) {
+    LinearLayout openScreen(int n, String title) {
         final Dialog d = new Dialog(act, android.R.style.Theme_Material_NoActionBar);
         screen = d;
         LinearLayout page = new LinearLayout(act);
@@ -432,7 +454,14 @@ public class SphereMenu {
         prefs.edit().putString("links", a.toString()).apply();
     }
 
-    private void openLinks() {
+    /** Sphere 1. Asks for the PIN first when the private spheres are locked. */
+    void openLinks() {
+        AppLock.requirePrivate(act, new Runnable() {
+            @Override public void run() { showLinks(); }
+        });
+    }
+
+    private void showLinks() {
         final LinearLayout body = openScreen(1, "Facebook links");
         final List<Link> links = loadLinks();
         final Runnable[] rebuild = new Runnable[1];
@@ -622,7 +651,14 @@ public class SphereMenu {
         prefs.edit().putString("codes", a.toString()).apply();
     }
 
-    private void openCodes() {
+    /** Sphere 2. Asks for the PIN first when the private spheres are locked. */
+    void openCodes() {
+        AppLock.requirePrivate(act, new Runnable() {
+            @Override public void run() { showCodes(); }
+        });
+    }
+
+    private void showCodes() {
         final LinearLayout body = openScreen(2, "Code box");
         final List<String> codes = loadCodes();
         final Runnable[] rebuild = new Runnable[1];

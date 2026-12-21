@@ -6,4 +6,10 @@
     <string name="tab_pub">Published</string>
     <string name="search_hint">Search titles</string>
     <string name="add_video">Add video</string>
+    <string name="sc_next">Up next</string>
+    <string name="sc_next_long">Up next video</string>
+    <string name="sc_code">Code box</string>
+    <string name="sc_code_long">Open Code box</string>
+    <string name="sc_links">Facebook links</string>
+    <string name="sc_links_long">Open Facebook links</string>
 </resources>

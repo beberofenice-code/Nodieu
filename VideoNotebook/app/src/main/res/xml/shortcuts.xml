@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/sc_next"
+        android:shortcutId="up_next"
+        android:shortcutLongLabel="@string/sc_next_long"
+        android:shortcutShortLabel="@string/sc_next">
+        <intent
+            android:action="com.nodieu.videonotebook.UP_NEXT"
+            android:targetClass="com.nodieu.videonotebook.MainActivity"
+            android:targetPackage="com.nodieu.videonotebook" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/sc_code"
+        android:shortcutId="code_box"
+        android:shortcutLongLabel="@string/sc_code_long"
+        android:shortcutShortLabel="@string/sc_code">
+        <intent
+            android:action="com.nodieu.videonotebook.CODE_BOX"
+            android:targetClass="com.nodieu.videonotebook.MainActivity"
+            android:targetPackage="com.nodieu.videonotebook" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/sc_links"
+        android:shortcutId="fb_links"
+        android:shortcutLongLabel="@string/sc_links_long"
+        android:shortcutShortLabel="@string/sc_links">
+        <intent
+            android:action="com.nodieu.videonotebook.LINKS"
+            android:targetClass="com.nodieu.videonotebook.MainActivity"
+            android:targetPackage="com.nodieu.videonotebook" />
+    </shortcut>
+</shortcuts>
