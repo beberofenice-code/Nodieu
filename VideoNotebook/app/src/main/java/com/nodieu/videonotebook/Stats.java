@@ -106,6 +106,40 @@ final class Stats {
         }
     }
 
+    /** When each post happened: every ticked platform, or the publish date when nothing is ticked. */
+    private static List<Long> postTimes(List<VideoItem> videos) {
+        List<Long> out = new ArrayList<Long>();
+        for (VideoItem v : videos) {
+            out.addAll(v.postedOn.values());
+            if (v.postedOn.isEmpty() && v.published && v.publishedAt > 0) out.add(v.publishedAt);
+        }
+        return out;
+    }
+
+    static int thisWeek(List<VideoItem> videos) {
+        Calendar week = Calendar.getInstance();
+        week.setFirstDayOfWeek(Calendar.MONDAY);
+        week.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
+        week.set(Calendar.HOUR_OF_DAY, 0);
+        week.set(Calendar.MINUTE, 0);
+        week.set(Calendar.SECOND, 0);
+        week.set(Calendar.MILLISECOND, 0);
+        if (week.getTimeInMillis() > System.currentTimeMillis()) week.add(Calendar.WEEK_OF_YEAR, -1);
+        int n = 0;
+        for (long t : postTimes(videos)) if (t >= week.getTimeInMillis()) n++;
+        return n;
+    }
+
+    static int streak(List<VideoItem> videos) {
+        Set<Long> days = new HashSet<Long>();
+        for (long t : postTimes(videos)) days.add(dayKey(t));
+        Calendar c = Calendar.getInstance();
+        if (!days.contains(dayKey(c.getTimeInMillis()))) c.add(Calendar.DAY_OF_YEAR, -1);
+        int n = 0;
+        while (days.contains(dayKey(c.getTimeInMillis()))) { n++; c.add(Calendar.DAY_OF_YEAR, -1); }
+        return n;
+    }
+
     private static long dayKey(long t) {
         Calendar c = Calendar.getInstance();
         c.setTimeInMillis(t);

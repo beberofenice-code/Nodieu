@@ -13,7 +13,6 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Typeface;
-import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
@@ -133,30 +132,20 @@ public class SphereMenu {
 
     /** Background for the home screen: black, or a soft glow of the chosen color fading into black. */
     public static Drawable homeBackground(Context c) {
-        int col = homeColor(c);
-        if (col == 0) return new ColorDrawable(BASE);
-        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{mix(col, BASE, 0.46f), mix(col, BASE, 0.2f), BASE});
-        return g;
+        return new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{homeTop(c), mix(homeTop(c), BASE, 0.45f), BASE});
     }
 
-    /** Folder card background tinted with the chosen home color, or null to keep the default violet card. */
-    public static Drawable folderCard(Context c) {
+    /** The color at the very top of the home screen; the header and status bar use it so they blend in. */
+    public static int homeTop(Context c) {
         int col = homeColor(c);
-        if (col == 0) return null;
-        float d = c.getResources().getDisplayMetrics().density;
-        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.BR_TL,
-                new int[]{mix(col, 0xFF2E1065, 0.55f), mix(col, 0xFF1E0E40, 0.3f), mix(col, BASE, 0.12f)});
-        g.setCornerRadius(20 * d);
-        g.setStroke((int) Math.max(1, d), mix(col, 0xFF5B4699, 0.5f));
-        return new android.graphics.drawable.RippleDrawable(
-                android.content.res.ColorStateList.valueOf(0x33FFFFFF), g, null);
+        return col == 0 ? 0xFF1E1240 : mix(col, BASE, 0.4f);
     }
 
     /** Darker base color for the navigation bar etc. */
     public static int homeBase(Context c) {
         int col = homeColor(c);
-        return col == 0 ? BASE : mix(col, BASE, 0.08f);
+        return col == 0 ? BASE : mix(col, BASE, 0.06f);
     }
 
     private static int mix(int a, int b, float t) {

@@ -126,6 +126,7 @@ public class MainActivity extends Activity {
     private VideoAdapter adapter;
     private SphereMenu sphereMenu;
     private View moreBtn;
+    private LinearLayout homeHero;
 
     // Detail sheet currently open (if any) and how to redraw it after a change.
     private Dialog sheet;
@@ -231,6 +232,7 @@ public class MainActivity extends Activity {
             @Override public void onHomeColorChanged() { applyChrome(currentFolder == null); refresh(); }
         });
         moreBtn = findViewById(R.id.moreBtn);
+        homeHero = (LinearLayout) findViewById(R.id.homeHero);
         moreBtn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { showMoreMenu(v); }
         });
@@ -1654,7 +1656,14 @@ public class MainActivity extends Activity {
 
     /** Home: black with premium violet cards and a violet header. Inside a folder: dark cinema look. */
     private void applyChrome(boolean light) {
-        header.setBackgroundResource(light ? R.drawable.header_violet : R.drawable.header_bg);
+        if (light) {
+            // Home: the header melts into the page color instead of sitting on top as a bar.
+            header.setBackgroundColor((SphereMenu.homeTop(this) & 0x00FFFFFF) | 0xF2000000);
+            header.setElevation(0);
+        } else {
+            header.setBackgroundResource(R.drawable.header_bg);
+            header.setElevation(dp(2));
+        }
         headerTitle.setTextColor(color(R.color.text));
         headerLogo.setVisibility(light ? View.VISIBLE : View.GONE);
         fab.setBackgroundResource(light ? R.drawable.fab_violet : R.drawable.fab_bg);
@@ -1666,7 +1675,7 @@ public class MainActivity extends Activity {
         emptyIcon.setBackgroundResource(light ? R.drawable.empty_circle_light : R.drawable.action_circle);
         emptyIcon.setColorFilter(color(light ? R.color.home_muted : R.color.muted));
         Window w = getWindow();
-        w.setStatusBarColor(light ? 0xFF4C1D95 : color(R.color.bg));
+        w.setStatusBarColor(light ? SphereMenu.homeTop(this) : color(R.color.bg));
         w.setNavigationBarColor(light ? SphereMenu.homeBase(this) : color(R.color.surface));
         View decor = w.getDecorView();
         int flags = decor.getSystemUiVisibility();
@@ -1682,6 +1691,49 @@ public class MainActivity extends Activity {
         return f.isEnglish() ? R.drawable.folder_dot_red : R.drawable.folder_dot_blue;
     }
 
+    /** Greeting, overview ring, the big Up next card and the Folders title. */
+    private void buildHero() {
+        homeHero.removeAllViews();
+        if (folders.isEmpty() && videos.isEmpty()) return;
+        int pub = 0, due = 0;
+        Calendar end = Calendar.getInstance();
+        end.set(Calendar.HOUR_OF_DAY, 23);
+        end.set(Calendar.MINUTE, 59);
+        end.set(Calendar.SECOND, 59);
+        for (VideoItem v : videos) {
+            if (v.published) pub++;
+            else if (v.plannedAt > 0 && v.plannedAt <= end.getTimeInMillis()) due++;
+        }
+        View hero = HomeViews.hero(this, pub, videos.size(), Stats.thisWeek(videos), Stats.streak(videos), due,
+                new Runnable() {
+                    @Override public void run() { Stats.show(MainActivity.this, sphereMenu, videos, folders); }
+                });
+        homeHero.addView(hero);
+
+        List<String> ids = new ArrayList<String>();
+        for (Folder f : folders) ids.add(f.id);
+        ids.add("");
+        for (String id : ids) {
+            VideoItem v = nextUp(id);
+            if (v == null) continue;
+            List<VideoItem> list = videosInFolder(id);
+            String sub = "\u25CF  " + folderName(id) + "  \u00B7  Video " + (list.indexOf(v) + 1) + " of " + list.size();
+            homeHero.addView(HomeViews.upNext(this, v.title, sub, new Runnable() {
+                @Override public void run() { openUpNext(); }
+            }));
+            break;
+        }
+        homeHero.addView(HomeViews.section(this, "Folders", folders.size(), new Runnable() {
+            @Override public void run() { showFolderDialog(null); }
+        }));
+        for (int k = 0; k < homeHero.getChildCount(); k++) {
+            View c = homeHero.getChildAt(k);
+            c.setAlpha(0f);
+            c.setTranslationY(dp(12));
+            c.animate().alpha(1f).translationY(0).setStartDelay(k * 60L).setDuration(260).start();
+        }
+    }
+
     private void buildHome() {
         folderList.removeAllViews();
         int unsorted = 0, unsortedPub = 0;
@@ -1693,8 +1745,9 @@ public class MainActivity extends Activity {
         }
         homeSummary.setText(folders.size() + (folders.size() == 1 ? " folder" : " folders")
                 + "  \u00B7  " + videos.size() + (videos.size() == 1 ? " video" : " videos"));
-        homeSummary.setVisibility(folders.isEmpty() && videos.isEmpty() ? View.GONE : View.VISIBLE);
-        findViewById(R.id.newFolderBtn).setVisibility(folders.isEmpty() && videos.isEmpty() ? View.GONE : View.VISIBLE);
+        homeSummary.setVisibility(View.GONE);
+        findViewById(R.id.newFolderBtn).setVisibility(View.GONE);
+        buildHero();
 
         int i = 0;
         for (final Folder f : folders) {
@@ -1736,36 +1789,14 @@ public class MainActivity extends Activity {
 
     private View folderCard(int tileRes, int icon, int typeColor, int barRes, String type, String name,
                             int total, int pub, int index, VideoItem next) {
-        View card = LayoutInflater.from(this).inflate(R.layout.item_folder, folderList, false);
-        android.graphics.drawable.Drawable tinted = SphereMenu.folderCard(this);
-        if (tinted != null) card.setBackground(tinted);
-        TextView nextView = (TextView) card.findViewById(R.id.fNext);
-        if (next != null && total > 0) {
-            nextView.setText(dotLabel(0xFFA78BFA, "Up next: " + next.title));
-            nextView.setVisibility(View.VISIBLE);
-        } else if (total > 0 && pub == total) {
-            nextView.setText(dotLabel(0xFF10B981, "All published"));
-            nextView.setVisibility(View.VISIBLE);
-        }
-        card.findViewById(R.id.fTile).setBackgroundResource(tileRes);
-        ((ImageView) card.findViewById(R.id.fIcon)).setImageResource(icon);
-        TextView typeView = (TextView) card.findViewById(R.id.fType);
-        typeView.setText(type);
-        typeView.setTextColor(typeColor);
-        ((TextView) card.findViewById(R.id.fName)).setText(name);
-        ((TextView) card.findViewById(R.id.fCount)).setText(total == 0 ? "No videos yet"
-                : total + (total == 1 ? " video" : " videos") + "  \u00B7  " + pub + " published");
-        ProgressBar bar = (ProgressBar) card.findViewById(R.id.fBar);
-        bar.setProgressDrawable(getDrawable(barRes));
-        bar.setProgress(total == 0 ? 0 : pub * 100 / total);
-        bar.setVisibility(total == 0 ? View.GONE : View.VISIBLE);
+        View card = HomeViews.folderCard(this, tileRes, icon, typeColor, type, name, total, pub, next);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.bottomMargin = dp(12);
         folderList.addView(card, lp);
         card.setAlpha(0f);
         card.setTranslationY(dp(10));
-        card.animate().alpha(1f).translationY(0).setStartDelay(Math.min(index, 8) * 40L).setDuration(220).start();
+        card.animate().alpha(1f).translationY(0).setStartDelay(180 + Math.min(index, 8) * 50L).setDuration(260).start();
         return card;
     }
 
