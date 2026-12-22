@@ -50,13 +50,18 @@ import java.util.regex.Pattern;
  */
 final class Transcriber {
 
-    private static final String UA = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36";
+    private static final String UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
     private static final Pattern ID = Pattern.compile("(?:v=|youtu\\.be/|shorts/|live/|embed/|/v/)([A-Za-z0-9_-]{11})");
 
     /** One caption track of a video. */
     static class Track {
         String name, lang, url;
         boolean auto, translatable;
+    }
+
+    /** YouTube refused to share the captions with the app; the in-app viewer still works. */
+    static class Blocked extends Exception {
+        Blocked(String m) { super(m); }
     }
 
     /** One caption line. */
@@ -293,11 +298,61 @@ final class Transcriber {
                         @Override public void run() {
                             if (req != busy) return;
                             setStatus(false, friendly(e));
+                            if (!(e instanceof java.net.UnknownHostException)) offerViewer(id);
                         }
                     });
                 }
             }
         }).start();
+    }
+
+    /** When the app can't read the captions itself: open the video's YouTube page inside Nodieu. */
+    private void offerViewer(final String id) {
+        LinearLayout c = ui.card(resultBox);
+        c.addView(ui.text("Open it here instead", 14, Page.TEXT, true));
+        TextView t = ui.text("Opens the video inside Nodieu. Tap \u22EF or \u201C\u2026more\u201D under the video \u2192 Show transcript, "
+                + "then long-press the text to select and copy it.", 12.5f, Page.MUTED, false);
+        t.setPadding(0, dp(2), 0, dp(10));
+        c.addView(t);
+        c.addView(ui.button("Open video in Nodieu", true, new Runnable() {
+            @Override public void run() { viewer(id); }
+        }));
+    }
+
+    private void viewer(String id) {
+        final android.app.Dialog d = new android.app.Dialog(act, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        LinearLayout col = new LinearLayout(act);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setBackgroundColor(0xFF0F0F0F);
+        LinearLayout bar = ui.row();
+        bar.setPadding(dp(4), 0, dp(12), 0);
+        ImageView back = ui.icon(R.drawable.ic_back, "Close");
+        back.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { d.dismiss(); }
+        });
+        bar.addView(back, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        bar.addView(ui.text("Tap \u2026more \u2192 Show transcript", 13.5f, Page.LAVENDER, false));
+        col.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52)));
+        final android.webkit.WebView w = new android.webkit.WebView(act);
+        w.getSettings().setJavaScriptEnabled(true);
+        w.getSettings().setDomStorageEnabled(true);
+        w.setWebViewClient(new android.webkit.WebViewClient());
+        w.loadUrl("https://m.youtube.com/watch?v=" + id);
+        col.addView(w, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        d.setContentView(col);
+        d.setOnKeyListener(new DialogInterface.OnKeyListener() {
+            @Override public boolean onKey(DialogInterface di, int code, android.view.KeyEvent e) {
+                if (code == android.view.KeyEvent.KEYCODE_BACK && e.getAction() == android.view.KeyEvent.ACTION_UP && w.canGoBack()) {
+                    w.goBack();
+                    return true;
+                }
+                return false;
+            }
+        });
+        d.setOnDismissListener(new DialogInterface.OnDismissListener() {
+            @Override public void onDismiss(DialogInterface di) { w.destroy(); }
+        });
+        d.show();
     }
 
     /** Reloads the text for another caption language or translation. */
@@ -342,32 +397,14 @@ final class Transcriber {
         List<Track> out = new ArrayList<Track>();
         JSONObject player = null;
 
-        // 1) Ask YouTube's own app API (the most reliable way to get caption links).
-        Matcher k = Pattern.compile("\"INNERTUBE_API_KEY\":\\s*\"([^\"]+)\"").matcher(page);
-        if (k.find()) {
-            try {
-                JSONObject body = new JSONObject();
-                JSONObject client = new JSONObject();
-                client.put("clientName", "ANDROID");
-                client.put("clientVersion", "20.10.38");
-                client.put("hl", "en");
-                body.put("context", new JSONObject().put("client", client));
-                body.put("videoId", id);
-                player = new JSONObject(post("https://www.youtube.com/youtubei/v1/player?key=" + k.group(1), body.toString()));
-            } catch (Exception ignored) {
-                player = null;
-            }
-        }
-        // 2) Otherwise read the player data inside the web page.
-        if (player == null || player.optJSONObject("captions") == null) {
-            String json = jsonAfter(page, "ytInitialPlayerResponse = ");
-            if (json != null) {
-                try { player = new JSONObject(json); } catch (Exception ignored) { }
-            }
+        // Read the player data inside the watch page (what a browser sees).
+        String json = jsonAfter(page, "ytInitialPlayerResponse = ");
+        if (json != null) {
+            try { player = new JSONObject(json); } catch (Exception ignored) { }
         }
         if (player == null) {
-            if (page.contains("g-recaptcha") || page.contains("unusual traffic")) {
-                throw new Exception("YouTube is asking for a robot check from this network. Try again later or on another network.");
+            if (page.contains("unusual traffic")) {
+                throw new Blocked("YouTube is asking for a robot check from this network. Try again later or on another network.");
             }
             throw new Exception("Couldn\u2019t read this YouTube video. Check the link.");
         }
@@ -379,6 +416,10 @@ final class Transcriber {
         JSONObject status = player.optJSONObject("playabilityStatus");
         if (status != null && "ERROR".equals(status.optString("status"))) {
             throw new Exception("This video is unavailable (it may be private or deleted).");
+        }
+        if (status != null && "LOGIN_REQUIRED".equals(status.optString("status"))) {
+            throw new Blocked("YouTube wants a sign-in check before sharing this video\u2019s captions"
+                    + (status.optString("reason").toLowerCase(Locale.US).contains("age") ? " (it\u2019s age-restricted)." : "."));
         }
         JSONObject caps = player.optJSONObject("captions");
         JSONObject list = caps == null ? null : caps.optJSONObject("playerCaptionsTracklistRenderer");
@@ -470,21 +511,6 @@ final class Transcriber {
         c.setRequestProperty("User-Agent", UA);
         c.setRequestProperty("Accept-Language", "en-US,en;q=0.9");
         c.setRequestProperty("Cookie", "CONSENT=YES+cb; SOCS=CAI");
-        return read(c);
-    }
-
-    private static String post(String url, String json) throws Exception {
-        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-        c.setConnectTimeout(15000);
-        c.setReadTimeout(30000);
-        c.setRequestMethod("POST");
-        c.setDoOutput(true);
-        c.setRequestProperty("Content-Type", "application/json");
-        c.setRequestProperty("User-Agent", "com.google.android.youtube/20.10.38 (Linux; U; Android 13) gzip");
-        c.setRequestProperty("Accept-Language", "en-US,en;q=0.9");
-        OutputStream o = c.getOutputStream();
-        o.write(json.getBytes("UTF-8"));
-        o.close();
         return read(c);
     }
 
