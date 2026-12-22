@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Therapy</title>
+<meta name="claude:search" content="Therapy is a third-person 3D survival horror game for phones, drawn like an ink sketch. Choose Jason, Merber or Ella, search dark rooms for clues, solve a puzzle lock and get out while the Hollow Creeper hunts you. It has 100 levels in 20 areas and can be played alone or together with a room code.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700&family=IM+Fell+English+SC&display=swap">
+<link rel="stylesheet" href="game/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head>
+<body data-at="menu">
+<canvas id="view" tabindex="-1" aria-label="Game view"></canvas><div id="fade"></div>
+
+<section id="menu" class="screen">
+  <h1>Therapy</h1>
+  <p class="lead">100 levels. One thing that hunts you.</p>
+  <div id="cast" class="cast" role="group" aria-label="Choose who you are"></div><p id="castline" class="small"></p>
+  <button id="go" class="main" type="button">Loading</button>
+  <div class="line"><button id="pickl" type="button">Levels</button><button id="pal" type="button">Play together</button><button id="snd" type="button">Sound: on</button><button id="full" type="button">Full screen</button><claude-share></claude-share></div>
+  <div id="mates" hidden>
+    <div id="join"><button id="make" type="button">Make a room</button><form id="enter"><input id="codein" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="Code" aria-label="Room code"><button type="submit">Join</button></form></div>
+    <div id="party" hidden><p>Room code <b id="code"></b></p><p id="crew" class="small"></p><button id="leave" type="button">Leave room</button></div>
+    <p id="netmsg" class="small" aria-live="polite"></p>
+  </div>
+  <p id="fail" class="small"></p><p class="small warn">Jump scares, blood and loud sounds.</p>
+</section>
+
+<section id="levels" class="screen sheetlike" hidden><header><h2>Levels</h2><label><input type="checkbox" id="all"> Open all levels for testing</label><button id="lv-back" type="button">Back</button></header><div id="areas"></div></section>
+<section id="title" class="screen" hidden><p id="t-n"></p><h2 id="t-title"></h2><p id="t-goal"></p><p id="t-note" class="small"></p><p class="small">Tap to start</p></section>
+<section id="end" class="screen" hidden><h2 id="e-head"></h2><p id="e-gore"></p><p id="e-gives" class="gives"></p><p id="e-sol"></p><p id="e-letter" class="gives"></p><div class="line"><button id="next" class="main" type="button"></button><button id="home" type="button">Menu</button></div></section>
+
+<div id="hud"><div id="tl"><b id="where"></b><span id="goal"></span><span id="lives"></span></div><button id="stop" type="button">Pause</button><p id="say" aria-live="polite"></p>
+  <div id="knob" hidden><i id="dot"></i></div>
+  <button id="act" type="button" hidden><span></span></button>
+  <div id="pad"><button id="lamp" type="button">Light</button><button id="run" type="button">Run</button><button id="hit" type="button">Strike</button></div>
+</div>
+
+<div id="sheet" role="dialog" aria-labelledby="s-title" hidden><button id="shut" type="button">Step back</button><h2 id="s-title"></h2><div class="two"><div><p id="s-text"></p><ul id="s-clues"></ul></div><div><p id="s-msg" aria-live="assertive"></p><div id="s-play"></div><button id="answer" type="button" hidden>Show me the answer</button></div></div></div>
+<div id="pause" role="dialog" aria-label="Paused" hidden><h2>Paused</h2><button id="back" class="main" type="button">Keep going</button><button id="snd2" type="button">Sound: on</button><button id="quit" type="button">Leave level</button><p class="small">Left thumb walks. Right thumb looks.<br>Keyboard: WASD, mouse, Shift, E, Space, F.</p></div>
+<script type="module" src="game/main.js"></script>
+</body></html>

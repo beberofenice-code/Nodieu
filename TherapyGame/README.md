@@ -11,6 +11,24 @@
 
   Then open http://localhost:8000.
 
+## The game
+
+`play.html` is the playable game: 100 levels, one for each mission, for phones and computers. Start the web server above and open http://localhost:8000/play.html.
+
+- Each level uses its mission's sketches and more rooms of the same area, 4 to 7 rooms in a ring.
+- Find the clues, open the lock, then go back to the first room to get out.
+- Controls: left thumb walks, right thumb looks. Keyboard: WASD, mouse, Shift (run), E (use), Space (strike), F (light).
+- Playing together uses the live room of the published claude.ai page. From another web server the game runs for one player.
+
+| File | What it does |
+| --- | --- |
+| `game/levels.js` | how each mission is answered |
+| `game/world.js` | turns a sketch layout into a place to walk in |
+| `game/creep.js` | how the Hollow Creeper hunts |
+| `game/actors.js` | Jason, Merber, Ella and the Creeper |
+| `game/look.js` | the ink look |
+| `game/net.js`, `game/sound.js`, `game/puzzle.js`, `game/main.js` | playing together, sound, puzzle sheet, everything else |
+
 ## Missions
 
 `missions/missions.txt` holds 100 mission puzzles, 5 for each area, one per line. `missions.json` is made from it for the gallery page.

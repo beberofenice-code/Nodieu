@@ -7,6 +7,8 @@ let seed = 1;
 export const reseed = n => { seed = (n * 7919 + 13) >>> 0; };
 export const R = (a = 1, b) => { seed = (seed * 1664525 + 1013904223) >>> 0; const u = ((seed >>> 8) & 0xffff) / 65536; return b === undefined ? u * a : a + u * (b - a); };
 export const pick = a => a[Math.floor(R() * a.length)];
+// Runs f with its own seed, so that filling a cache never changes the random numbers of a scene.
+export const apart = (key, f) => { const s = seed; seed = [...String(key)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7); const r = f(); seed = s; return r; };
 const rad = d => d * Math.PI / 180;
 
 /* ---------- surface textures (each covers 2 x 2 m) ---------- */
