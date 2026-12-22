@@ -26,7 +26,7 @@ export function hero(k) {
   });
   const arms = E.map(e => joint(torso, e * .225, .47, 0, g => { g.s(.062, 0, 0, 0, top); g.c(.055, .042, .3, 0, -.3, 0, top, 9); g.c(.042, .035, .24, 0, -.54, 0, k === 0 ? skin : top, 9); g.s(.042, 0, -.57, .005, skin, .8, 1.2, 1); if (e > 0) { g.c(.024, .03, .2, 0, -.62, .06, .15, 9, 90); g.c(.036, .03, .03, 0, -.535, .175, 'dim', 10, 90); } }));
   const legs = E.map(e => joint(body, e * .085, .9, 0, g => { g.c(.08, .062, .46, 0, -.46, 0, leg, 9); g.c(.06, .045, .42, 0, -.86, 0, leg, 9); g.b(.1, .08, .25, 0, -.9, .045, k === 2 ? .1 : .3); }));
-  o.scale.setScalar(tall); let ph = 0, lie = 0;
+  o.userData.joints = { torso, head, arm0: arms[0], arm1: arms[1], leg0: legs[0], leg1: legs[1] }; o.scale.setScalar(tall); let ph = 0, lie = 0;
   o.userData.pose = (dt, speed, s = {}) => {
     ph += dt * (3 + speed * 2.6); const a = Math.min(1, speed / 2) * (.45 + speed * .07), sw = Math.sin(ph) * a; legs[0].rotation.x = sw; legs[1].rotation.x = -sw; arms[0].rotation.x = -sw * .9; arms[1].rotation.x = s.light ? -1.15 + sw * .15 : sw * .9;
     for (const [i, e] of E.entries()) arms[i].rotation.z = e * .09; body.position.y = Math.abs(Math.cos(ph)) * a * .06; torso.rotation.x = speed > 3 ? .2 : .04; torso.rotation.y = sw * .2; head.rotation.y = -sw * .15 + Math.sin(ph * .13) * .1;
@@ -47,7 +47,7 @@ export function creeper() {
   const head = joint(torso, 0, 1.02, .08, g => { g.s(.15, 0, .06, -.03, .06, .95, 1.35, 1); g.s(.135, 0, .05, .03, .85, .9, 1.4, .95); g.s(.082, 0, .02, .108, 'black', 1, 1.75, .8); for (const e of E) { g.s(.02, e * .055, .15, .125, 'black', 1, 1.8, .7); g.b(.007, .13, .006, e * .055, .0, .148, 'red', 0, -6); } for (let i = 0; i < 6; i++)g.b(.01, .05, .01, -.045 + i * .018, i % 2 ? .1 : -.13, .15, .9); });
   const arms = E.map(e => joint(torso, e * .27, .72, 0, g => { g.s(.05, 0, 0, 0, 'black'); g.c(.034, .026, .62, 0, -.62, 0, 'black', 7); g.s(.036, 0, -.62, 0, 'black'); g.c(.026, .02, .58, 0, -1.18, .07, 'black', 7, -8); for (let i = 0; i < 4; i++)g.c(.012, .001, .27, -.04 + i * .027, -1.44, .15, .6, 5, -14 - i * 3, (i - 1.5) * 9); }));
   const legs = E.map(e => joint(body, e * .09, 1.18, 0, g => { g.c(.05, .034, .6, 0, -.6, .02, 'black', 7, 6); g.s(.045, 0, -.6, .04, 'black'); g.c(.034, .024, .58, 0, -1.16, 0, 'black', 7, -5); g.b(.07, .04, .26, 0, -1.18, .06, 'black'); }));
-  let ph = 0, hold = 0, acc = 0; o.userData.head = head;
+  let ph = 0, hold = 0, acc = 0; o.userData.head = head; o.userData.joints = { torso, head, arm0: arms[0], arm1: arms[1], leg0: legs[0], leg1: legs[1] };
   o.userData.pose = (dt, speed, md) => { // moves in steps, like a broken film
     acc += dt; if (acc < .085) return; const d = acc; acc = 0; ph += d * (2.2 + speed * 2.1); const a = Math.min(1, speed) * .62, sw = Math.sin(ph) * a, j = () => (Math.random() - .5) * .09; legs[0].rotation.x = sw + j(); legs[1].rotation.x = -sw + j();
     const reach = md === 2 || md === 5 ? 1 : 0; hold += (reach - hold) * .4; for (const [i, e] of E.entries()) { arms[i].rotation.x = -hold * 1.35 + (i ? sw : -sw) * .6 * (1 - hold * .6) + j(); arms[i].rotation.z = e * (.1 + hold * .12) + j(); }

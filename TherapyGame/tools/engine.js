@@ -43,7 +43,7 @@ function tex(name) {
     carpet() { for (let i = 0; i < 4; i++)for (let j = 0; j < 4; j++) { x.strokeStyle = g(65); x.lineWidth = 6; x.strokeRect(i * 128 + 22, j * 128 + 22, 84, 84); x.strokeStyle = g(170); x.strokeRect(i * 128 + 46, j * 128 + 46, 36, 36); } },
     snow() { dash(60, 170, 22, 0, .3); }, cloth() { dash(70, 105, 90, 1.5, .15); blot(4, 110); }
   }[name] ?? (() => { }))();
-  seed = save; const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return texCache[name] = t;
+  seed = save; const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.name = name; return texCache[name] = t;
 }
 function mat(m) {
   if (m && m.isMaterial) return m;
@@ -61,7 +61,7 @@ function textMat(t, bg, fg, w, h, glow) {
   x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle';
   const ls = String(t).split('/'); let fs = c.height / ls.length * .78; x.font = `bold ${fs}px serif`; const mw = Math.max(...ls.map(l => x.measureText(l).width)); if (mw > c.width * .9) fs *= c.width * .9 / mw; x.font = `bold ${fs}px serif`;
   ls.forEach((l, i) => x.fillText(l, c.width / 2, c.height * (i + .5) / ls.length + fs * .04));
-  const tx = new THREE.CanvasTexture(c); tx.anisotropy = 8; const M = glow ? THREE.MeshBasicMaterial : THREE.MeshLambertMaterial; const m = new M({ map: tx, side: THREE.DoubleSide, transparent: false }); if (!glow) { m.emissive.setScalar(.42); m.emissiveMap = tx; } if (bg === 'transparent') { m.alphaTest = .4; m.userData.cut = 1; } if (glow) m.color.setScalar(3); return m;
+  const tx = new THREE.CanvasTexture(c); tx.anisotropy = 8; const M = glow ? THREE.MeshBasicMaterial : THREE.MeshLambertMaterial; const m = new M({ map: tx, side: THREE.DoubleSide, transparent: false }); if (!glow) { m.emissive.setScalar(.42); m.emissiveMap = tx; } if (bg === 'transparent') { m.alphaTest = .4; m.userData.cut = 1; } if (glow) m.color.setScalar(3); m.userData.txt = [String(t), bg, fg, w, h, glow ? 1 : 0]; return m;
 }
 
 /* ---------- geometry helper group ---------- */
@@ -87,7 +87,7 @@ export class G extends THREE.Group {
   legs(w, d, h, r = .06, m = .4) { for (const a of [-1, 1])for (const b of [-1, 1]) this.b(r, h, r, a * (w / 2 - r), 0, b * (d / 2 - r), m); }
 }
 export const P = {};
-export function make(name, a = []) { const g = new G(); if (!P[name]) throw new Error('unknown prop ' + name); P[name](g, ...a); return g; }
+export function make(name, a = []) { const g = new G(); if (!P[name]) throw new Error('unknown prop ' + name); g.name = name; g.userData.a = a; P[name](g, ...a); return g; }
 
 /* ---------- renderer ---------- */
 const idVS = `varying vec3 vN;varying vec2 vUv;void main(){vUv=uv;vec4 p=vec4(position,1.);vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*modelViewMatrix*p;}`;

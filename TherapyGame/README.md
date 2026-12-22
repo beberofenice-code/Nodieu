@@ -60,3 +60,7 @@ To render again, you need Node, Playwright with Chromium, and three.js 0.170.0:
     node render.mjs 1 400       # all of them
 
 Put `DRAFT=1` before `node render.mjs` for a quick, rougher render.
+
+## Therapy in Godot 4
+
+`TherapyGodot/` is the same game as a Godot 4.8 project. Open `TherapyGodot/project.godot` in Godot, or see `TherapyGodot/CLAUDE.md` to build and test it from the command line. Its `data/` folder is made by `node TherapyGame/tools/export-godot.mjs`.

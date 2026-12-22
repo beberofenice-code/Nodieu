@@ -1,0 +1,4457 @@
+[
+ {
+  "n": 1,
+  "title": "The Gates Close",
+  "area": "Therapy Center",
+  "type": "Observation",
+  "goal": "Get inside the hospital before the shadows at the gate reach you.",
+  "puzzle": "The front door has a clock lock with two loose hands. Set the correct time to open it.",
+  "clues": [
+   "Scratched on the gate: \"I came when it stopped.\"",
+   "Through the hall window you can see a big clock. It does not move."
+  ],
+  "solution": "Set the lock to 3:07, the time on the stopped hall clock.",
+  "gives": [
+   "Flashlight"
+  ],
+  "letter": "",
+  "rooms": [
+   "Front gates",
+   "Elevator lobby",
+   "Children's playroom",
+   "Main building at night",
+   "Entrance hall"
+  ],
+  "at": [
+   1,
+   4
+  ],
+  "play": [
+   {
+    "t": "code",
+    "a": "307",
+    "ask": "Set the clock lock.",
+    "f": "_:__"
+   }
+  ]
+ },
+ {
+  "n": 2,
+  "title": "One Bell",
+  "area": "Therapy Center",
+  "type": "Logic",
+  "goal": "Open the locked drawer in the reception desk.",
+  "puzzle": "Three visitor cards lie on the desk: red 4, green 1, blue 9. Put them in the right order to get a 3-digit code.",
+  "clues": [
+   "\"Red came before Blue.\"",
+   "\"Green was not first and not last.\"",
+   "A sign by the bell: \"Once, please.\""
+  ],
+  "solution": "Ring the bell once to light the drawer. The order is red, green, blue, so the code is 419.",
+  "gives": [
+   "Nurse station key"
+  ],
+  "letter": "",
+  "rooms": [
+   "Reception desk",
+   "Visitors' room",
+   "Rooftop",
+   "Waiting room"
+  ],
+  "at": [
+   1,
+   3,
+   3
+  ],
+  "play": [
+   {
+    "t": "code",
+    "a": "419",
+    "ask": "Drawer code."
+   }
+  ]
+ },
+ {
+  "n": 3,
+  "title": "The Second Drawer",
+  "area": "Therapy Center",
+  "type": "Logic",
+  "goal": "Find the fuse hidden in one of three drawers.",
+  "puzzle": "Each drawer has a label. Only one label is true. Drawer 1: \"The fuse is here.\" Drawer 2: \"The fuse is not here.\" Drawer 3: \"The fuse is not in drawer 1.\"",
+  "clues": [
+   "A note says: \"Two of these labels lie.\"",
+   "Another note says: \"Never touch the second drawer.\" It is there to scare you."
+  ],
+  "solution": "The fuse is in drawer 2. Only then is exactly one label true, the label on drawer 3.",
+  "gives": [
+   "Fuse"
+  ],
+  "letter": "",
+  "rooms": [
+   "Nurse station",
+   "Staff break room",
+   "Hospital chapel",
+   "Long corridor, floor one"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "Drawer 1",
+     "Drawer 2",
+     "Drawer 3"
+    ],
+    "a": [
+     1
+    ],
+    "ask": "Which drawer do you open?"
+   }
+  ]
+ },
+ {
+  "n": 4,
+  "title": "Three Notes",
+  "area": "Therapy Center",
+  "type": "Sound",
+  "goal": "Open the hidden wall in the music room.",
+  "puzzle": "Put the fuse in the radio. It plays three notes, but in the wrong order. Play them in the right order on the piano.",
+  "clues": [
+   "The notes are C, E and G.",
+   "A painting in the art room shows three birds on wires: the first is on the lowest wire, the second on the highest, the third in the middle."
+  ],
+  "solution": "Play low, high, middle: C, G, E.",
+  "gives": [
+   "Records room key"
+  ],
+  "letter": "",
+  "rooms": [
+   "Music therapy room",
+   "Ambulance bay",
+   "Grand staircase",
+   "Art therapy room"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "order",
+    "o": [
+     "C (low)",
+     "E (middle)",
+     "G (high)"
+    ],
+    "a": [
+     0,
+     2,
+     1
+    ],
+    "ask": "Play the three notes.",
+    "snd": [
+     262,
+     330,
+     392
+    ]
+   }
+  ]
+ },
+ {
+  "n": 5,
+  "title": "The Thickest File",
+  "area": "Therapy Center",
+  "type": "Numbers",
+  "goal": "Find your own patient file.",
+  "puzzle": "The cabinet needs your patient number, but your card is torn. Eight files are on the floor: 101, 102, 103, 104, 106, 107, 108 and 109.",
+  "clues": [
+   "There are nine chairs in the therapy circle.",
+   "The Doctor's diary: \"Nine patients. One of them does not know.\""
+  ],
+  "solution": "The missing number is 105. Open cabinet 105. The file is yours, so you are the ninth patient.",
+  "gives": [
+   "Basement keycard"
+  ],
+  "letter": "T",
+  "rooms": [
+   "Records room",
+   "Grand staircase",
+   "Group therapy circle",
+   "Therapist's office"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "code",
+    "a": "105",
+    "ask": "Your patient number."
+   }
+  ]
+ },
+ {
+  "n": 6,
+  "title": "Live Wires",
+  "area": "Treatment basement",
+  "type": "Logic",
+  "goal": "Repair the wire box before the power comes back.",
+  "puzzle": "Put four wires into sockets 1 to 4: red, blue, yellow and white.",
+  "clues": [
+   "\"Yellow goes first.\"",
+   "\"White goes directly after blue.\"",
+   "\"Red must never touch blue.\""
+  ],
+  "solution": "Yellow, blue, white, red.",
+  "gives": [
+   "Rubber gloves"
+  ],
+  "letter": "",
+  "rooms": [
+   "Shock therapy room",
+   "Morgue",
+   "Cold plunge pool",
+   "The tanks"
+  ],
+  "at": [
+   1,
+   3,
+   3
+  ],
+  "play": [
+   {
+    "t": "order",
+    "o": [
+     "Red",
+     "Blue",
+     "Yellow",
+     "White"
+    ],
+    "a": [
+     2,
+     1,
+     3,
+     0
+    ],
+    "ask": "Wire for socket 1, 2, 3 and 4."
+   }
+  ]
+ },
+ {
+  "n": 7,
+  "title": "Four Litres",
+  "area": "Treatment basement",
+  "type": "Numbers",
+  "goal": "Start the generator with exactly 4 litres of fuel.",
+  "puzzle": "You have a 5-litre can, a 3-litre can and a fuel tap. There are no marks on the cans.",
+  "clues": [
+   "On the generator: \"4 litres. Not more. Not less.\"",
+   "You can pour fuel back into the tank."
+  ],
+  "solution": "Fill the 5. Pour it into the 3, so 2 litres stay. Empty the 3 and pour the 2 litres into it. Fill the 5 again and top up the 3 with 1 litre. Now 4 litres stay in the 5.",
+  "gives": [
+   "Basement power"
+  ],
+  "letter": "",
+  "rooms": [
+   "Generator room",
+   "Isolation cell",
+   "X-ray room",
+   "Boiler room"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "sim",
+    "ask": "Leave exactly 4 litres in the 5-litre can.",
+    "max": 14,
+    "s": [
+     0,
+     0
+    ],
+    "acts": [
+     "Fill the 5",
+     "Fill the 3",
+     "Empty the 5",
+     "Empty the 3",
+     "Pour 5 into 3",
+     "Pour 3 into 5"
+    ]
+   }
+  ]
+ },
+ {
+  "n": 8,
+  "title": "Colours for the Nurse",
+  "area": "Treatment basement",
+  "type": "Mixing",
+  "goal": "Mix two glasses of medicine to calm the night nurse.",
+  "puzzle": "You have red, blue and yellow bottles. The recipe has no names, only riddles.",
+  "clues": [
+   "\"First, the colour of a bruise. Then, the colour of grass.\"",
+   "There is only enough blue for two glasses."
+  ],
+  "solution": "Glass one: red and blue make purple. Glass two: blue and yellow make green. Give purple first.",
+  "gives": [
+   "Calm syrup"
+  ],
+  "letter": "",
+  "rooms": [
+   "Pharmacy",
+   "Operating theatre",
+   "Cremation furnace",
+   "Restraint ward"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "order",
+    "o": [
+     "Red",
+     "Blue",
+     "Yellow"
+    ],
+    "a": [
+     0,
+     1,
+     1,
+     2
+    ],
+    "ask": "Two bottles for glass one, then two for glass two.",
+    "rep": 1,
+    "alt": [
+     [
+      1,
+      0,
+      1,
+      2
+     ],
+     [
+      0,
+      1,
+      2,
+      1
+     ],
+     [
+      1,
+      0,
+      2,
+      1
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "n": 9,
+  "title": "The Whispering Cells",
+  "area": "Treatment basement",
+  "type": "Sound",
+  "goal": "Get the 4-digit code for the Doctor's lab.",
+  "puzzle": "Give the syrup to the nurse, then listen at the six cell doors. Four doors tell the truth. The other two only laugh.",
+  "clues": [
+   "Door 2: \"Door 6 goes before me.\"",
+   "Door 3: \"I come directly after door 2.\"",
+   "Door 5: \"I am the last.\"",
+   "Doors 1 and 4 laugh. They are not in the code."
+  ],
+  "solution": "The code is 6235.",
+  "gives": [
+   "Lab key"
+  ],
+  "letter": "",
+  "rooms": [
+   "Hall of cells",
+   "Laundry",
+   "Specimen vault",
+   "Solitary pit"
+  ],
+  "at": [
+   1,
+   3,
+   3,
+   1
+  ],
+  "play": [
+   {
+    "t": "code",
+    "a": "6235",
+    "ask": "Lab door code."
+   }
+  ]
+ },
+ {
+  "n": 10,
+  "title": "Lights Out, Doctor",
+  "area": "Treatment basement",
+  "type": "Boss",
+  "goal": "Beat the Doctor by turning off all four lamps in his lab.",
+  "puzzle": "He can only see you in the light. Four switches change the lamps, but each switch changes more than one. All lamps start on.",
+  "clues": [
+   "Switch A changes lamps 1 and 2.",
+   "Switch B changes lamps 2 and 3.",
+   "Switch C changes lamps 3 and 4.",
+   "Switch D changes lamps 1, 2 and 3."
+  ],
+  "solution": "Use only A and C. A turns off lamps 1 and 2, and C turns off lamps 3 and 4. B and D are traps.",
+  "gives": [
+   "Service lift key",
+   "Doctor's lens"
+  ],
+  "letter": "H",
+  "rooms": [
+   "Doctor's private lab",
+   "Hydrotherapy baths",
+   "Sleep study lab",
+   "Observation room"
+  ],
+  "at": [
+   1,
+   3,
+   3,
+   1
+  ],
+  "play": [
+   {
+    "t": "sim",
+    "ask": "Turn all four lamps off.",
+    "max": 8,
+    "s": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "acts": [
+     "Switch A",
+     "Switch B",
+     "Switch C",
+     "Switch D"
+    ]
+   }
+  ]
+ },
+ {
+  "n": 11,
+  "title": "Set the Table",
+  "area": "Kitchens",
+  "type": "Logic",
+  "goal": "Put the four family plates in the right places.",
+  "puzzle": "The table is square with one seat on each side. The plates are for the father, the mother, the son and the daughter.",
+  "clues": [
+   "\"Father always sits by the stove.\"",
+   "\"He looks straight at his son.\"",
+   "\"Mother sits at Father's left hand.\"",
+   "The dolls bring a fifth plate."
+  ],
+  "solution": "Father by the stove, son across from him, mother on the father's left, daughter on his right. Leave the fifth plate off the table. It is for you.",
+  "gives": [
+   "Silver spoon"
+  ],
+  "letter": "",
+  "rooms": [
+   "Family kitchen",
+   "Farmhouse kitchen",
+   "Cellar kitchen",
+   "Kitchen of dolls"
+  ],
+  "at": [
+   1,
+   3,
+   3,
+   1
+  ],
+  "play": [
+   {
+    "t": "order",
+    "o": [
+     "Mother",
+     "Daughter",
+     "Father",
+     "Son",
+     "Fifth plate"
+    ],
+    "a": [
+     2,
+     3,
+     0,
+     1
+    ],
+    "ask": "Plate by the stove, plate across from it, plate at Father's left, plate at Father's right."
+   }
+  ]
+ },
+ {
+  "n": 12,
+  "title": "Names, Not Food",
+  "area": "Kitchens",
+  "type": "Words",
+  "goal": "Find the jar that hides a meat hook.",
+  "puzzle": "Four jars have name labels: MARY, NEIL, OTTO and ANNA. Break only one.",
+  "clues": [
+   "The cook's note: \"My name is the same from both sides.\"",
+   "Under it: \"There is no N in me.\""
+  ],
+  "solution": "OTTO. Both OTTO and ANNA read the same backwards, but ANNA has an N.",
+  "gives": [
+   "Meat hook"
+  ],
+  "letter": "",
+  "rooms": [
+   "Cannibal's pantry",
+   "Trailer kitchen",
+   "Flooded kitchen",
+   "Butcher's kitchen"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "MARY",
+     "NEIL",
+     "OTTO",
+     "ANNA"
+    ],
+    "a": [
+     2
+    ],
+    "ask": "Which jar do you break?"
+   }
+  ]
+ },
+ {
+  "n": 13,
+  "title": "Tomorrow's Menu",
+  "area": "Kitchens",
+  "type": "Words",
+  "goal": "Stop the cook in the hospital kitchen.",
+  "puzzle": "The control box has three buttons: BOIL, STEAM and FREEZE. The menu in the school canteen tells you which one to press.",
+  "clues": [
+   "Menu: Fried fish. Rice. Eggs. Eel soup. Zucchini. Extra bread.",
+   "A child wrote: \"Read only the start.\""
+  ],
+  "solution": "The first letters spell FREEZE. Press it and the cook turns to ice.",
+  "gives": [
+   "Ice key"
+  ],
+  "letter": "",
+  "rooms": [
+   "School canteen kitchen",
+   "Bakery kitchen",
+   "Ship's galley",
+   "Hospital kitchen"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "BOIL",
+     "STEAM",
+     "FREEZE"
+    ],
+    "a": [
+     2
+    ],
+    "ask": "Press one button."
+   }
+  ]
+ },
+ {
+  "n": 14,
+  "title": "Breath on the Glass",
+  "area": "Kitchens",
+  "type": "Observation",
+  "goal": "Leave the kitchen that has no doors.",
+  "puzzle": "Breathe on the frozen window. A word appears: KOOH.",
+  "clues": [
+   "The word was written from the other side of the glass.",
+   "One place on the ceiling rail is empty."
+  ],
+  "solution": "Read it backwards: HOOK. Hang the meat hook on the empty place and the wall opens.",
+  "gives": [
+   "Witch's recipe"
+  ],
+  "letter": "",
+  "rooms": [
+   "Frozen kitchen",
+   "Tiny apartment kitchen",
+   "Mansion kitchen",
+   "Kitchen with no doors"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "word",
+    "a": "HOOK",
+    "ask": "What belongs on the empty place?"
+   }
+  ]
+ },
+ {
+  "n": 15,
+  "title": "The Last Recipe",
+  "area": "Kitchens",
+  "type": "Logic",
+  "goal": "Cook the potion that makes liars tell the truth.",
+  "puzzle": "Put five things in the pot in the right order: salt, bone, milk, rust and rose. Then stir it.",
+  "clues": [
+   "\"Rust goes first. Rose goes last.\"",
+   "\"Milk goes between bone and salt.\"",
+   "\"Salt goes after bone.\"",
+   "In the upside-down kitchen, all clocks turn left."
+  ],
+  "solution": "Rust, bone, milk, salt, rose. Stir to the left with the silver spoon.",
+  "gives": [
+   "Truth potion"
+  ],
+  "letter": "E",
+  "rooms": [
+   "Witch's kitchen",
+   "Burned kitchen",
+   "Abandoned kitchen",
+   "Upside-down kitchen"
+  ],
+  "at": [
+   1,
+   3,
+   3,
+   1
+  ],
+  "play": [
+   {
+    "t": "order",
+    "o": [
+     "Salt",
+     "Bone",
+     "Milk",
+     "Rust",
+     "Rose",
+     "Stir right",
+     "Stir left"
+    ],
+    "a": [
+     3,
+     1,
+     2,
+     0,
+     4,
+     6
+    ],
+    "ask": "Five things in the pot, then stir."
+   }
+  ]
+ },
+ {
+  "n": 16,
+  "title": "Your Usual Order",
+  "area": "Restaurants & diners",
+  "type": "Observation",
+  "goal": "Order the food that you always order here.",
+  "puzzle": "The waitress knows you, but you do not know her. Find your usual order from three old receipts with your name.",
+  "clues": [
+   "Monday: coffee, pie, eggs.",
+   "Tuesday: soup, pie, toast.",
+   "Wednesday: coffee, pie, soup."
+  ],
+  "solution": "Order pie. It is the only food on all three receipts.",
+  "gives": [
+   "Diner matchbook"
+  ],
+  "letter": "",
+  "rooms": [
+   "Roadside diner",
+   "The Marrow Hotel dining room",
+   "Restaurant toilets",
+   "Inside the diner"
+  ],
+  "at": [
+   1,
+   3,
+   3
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "Coffee",
+     "Eggs",
+     "Soup",
+     "Pie",
+     "Toast"
+    ],
+    "a": [
+     3
+    ],
+    "ask": "Your usual order?"
+   }
+  ]
+ },
+ {
+  "n": 17,
+  "title": "The Fingers in the Tank",
+  "area": "Restaurants & diners",
+  "type": "Observation",
+  "goal": "Open the box under the lobster tank.",
+  "puzzle": "Light a match behind the tank. A hand shows fingers three times: five, then one, then two.",
+  "clues": [
+   "On the box: \"Small fish first. Big fish last.\"",
+   "A wrong code makes the hand tap on the glass."
+  ],
+  "solution": "Put the numbers from small to big: 125.",
+  "gives": [
+   "Crowbar"
+  ],
+  "letter": "",
+  "rooms": [
+   "Fish restaurant",
+   "Outdoor cafe",
+   "Ice cream shop",
+   "Noodle alley"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "code",
+    "a": "125",
+    "ask": "Code for the box."
+   }
+  ]
+ },
+ {
+  "n": 18,
+  "title": "Ninety Seconds",
+  "area": "Restaurants & diners",
+  "type": "Numbers",
+  "goal": "Escape from the locked freezer in ninety seconds.",
+  "puzzle": "A floor plate opens the door if exactly 80 kg stands on it. Use exactly three pieces of meat.",
+  "clues": [
+   "The labels say 10 kg, 20 kg, 25 kg, 35 kg and 40 kg.",
+   "Your own weight does not count. You have to run through the door."
+  ],
+  "solution": "Use 20, 25 and 35. Then hold the door open with the crowbar.",
+  "gives": [
+   "Secret menu"
+  ],
+  "letter": "",
+  "rooms": [
+   "Restaurant freezer",
+   "Pizza parlor",
+   "Clown's burger house",
+   "Steakhouse grill"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "10 kg",
+     "20 kg",
+     "25 kg",
+     "35 kg",
+     "40 kg"
+    ],
+    "a": [
+     1,
+     2,
+     3
+    ],
+    "ask": "Put exactly three pieces on the plate."
+   }
+  ]
+ },
+ {
+  "n": 19,
+  "title": "The Clean Plate",
+  "area": "Restaurants & diners",
+  "type": "Observation",
+  "goal": "Find the one plate that is not cursed.",
+  "puzzle": "There are six plates. Hold a candle over each one and look at the flies.",
+  "clues": [
+   "The secret menu: \"Flies can be wrong. Fire can be wrong. They are never both wrong.\"",
+   "\"A clean plate has flies, and the flame above it stands straight.\"",
+   "Flies sit on plates 2, 4 and 5. The flame stands straight over plates 1, 4 and 6."
+  ],
+  "solution": "Plate 4. It is the only plate with flies and a straight flame.",
+  "gives": [
+   "Wedding invitation"
+  ],
+  "letter": "",
+  "rooms": [
+   "Buffet of rot",
+   "Tea house",
+   "Drive-in burger lot",
+   "Underground restaurant"
+  ],
+  "at": [
+   1,
+   3,
+   3
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "Plate 1",
+     "Plate 2",
+     "Plate 3",
+     "Plate 4",
+     "Plate 5",
+     "Plate 6"
+    ],
+    "a": [
+     3
+    ],
+    "ask": "Which plate is clean?"
+   }
+  ]
+ },
+ {
+  "n": 20,
+  "title": "Thirteen Seats",
+  "area": "Restaurants & diners",
+  "type": "Logic",
+  "goal": "Sit in your own seat at the last supper.",
+  "puzzle": "Thirteen chairs stand in one long row. All the name cards are blank.",
+  "clues": [
+   "Your invitation: \"You have as many guests on your left as on your right.\"",
+   "The host always lies when he is asked about seats."
+  ],
+  "solution": "Sit in chair 7, with six guests on each side. Then pour the truth potion into the host's glass. He tells you where the Marrow House key is.",
+  "gives": [
+   "Marrow House key"
+  ],
+  "letter": "N",
+  "rooms": [
+   "Last supper table",
+   "Closed food court",
+   "The empty bar",
+   "Wedding feast hall"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "Chair 1",
+     "Chair 2",
+     "Chair 3",
+     "Chair 4",
+     "Chair 5",
+     "Chair 6",
+     "Chair 7",
+     "Chair 8",
+     "Chair 9",
+     "Chair 10",
+     "Chair 11",
+     "Chair 12",
+     "Chair 13"
+    ],
+    "a": [
+     6
+    ],
+    "ask": "Where do you sit?"
+   }
+  ]
+ },
+ {
+  "n": 21,
+  "title": "Knock, Knock",
+  "area": "Marrow House",
+  "type": "Numbers",
+  "goal": "Make the house open its door.",
+  "puzzle": "The key turns, but the door stays shut. The house wants to hear knocks, and it also knocks back.",
+  "clues": [
+   "On the door: \"SIX KNOCKS OPEN ME.\"",
+   "\"I KNOCK ONCE FOR EVERY TWO OF YOURS.\"",
+   "The tower light must not see you."
+  ],
+  "solution": "Knock four times. The house adds two knocks, and four plus two is six. Knock only when the tower light looks away.",
+  "gives": [
+   "Hall candle"
+  ],
+  "letter": "",
+  "rooms": [
+   "Front porch",
+   "Seance parlor",
+   "Master bedroom",
+   "Marrow House, outside"
+  ],
+  "at": [
+   1,
+   3,
+   3
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8"
+    ],
+    "a": [
+     3
+    ],
+    "ask": "How many times do you knock?"
+   }
+  ]
+ },
+ {
+  "n": 22,
+  "title": "One Honest Door",
+  "area": "Marrow House",
+  "type": "Logic",
+  "goal": "Choose the safe door out of six.",
+  "puzzle": "Every door talks. Only one of the six sentences is true.",
+  "clues": [
+   "Door 1: \"The way is behind door 2.\"",
+   "Door 2: \"The way is not behind me.\"",
+   "Door 3: \"The way is not behind door 5.\"",
+   "Door 4: \"The way is behind me.\"",
+   "Door 5: \"The way is behind door 1 or door 6.\"",
+   "Door 6: \"The way is behind door 3.\""
+  ],
+  "solution": "Door 5. Then only door 2 tells the truth. For any other way, two or more sentences are true.",
+  "gives": [
+   "Library lamp"
+  ],
+  "letter": "",
+  "rooms": [
+   "Great hall",
+   "Servants' corridor",
+   "Nursery",
+   "Portrait gallery"
+  ],
+  "at": [
+   1,
+   2,
+   2,
+   0,
+   3,
+   1
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "Door 1",
+     "Door 2",
+     "Door 3",
+     "Door 4",
+     "Door 5",
+     "Door 6"
+    ],
+    "a": [
+     4
+    ],
+    "ask": "Which door is safe?"
+   }
+  ]
+ },
+ {
+  "n": 23,
+  "title": "The Only Red Book",
+  "area": "Marrow House",
+  "type": "Sound",
+  "goal": "Open the secret shelf and stop the piano.",
+  "puzzle": "In the dark, all the books look black. Use the library lamp to find the only red one. Then the piano starts to play by itself.",
+  "clues": [
+   "Inside the red book is a song with seven notes. The seventh note is crossed out.",
+   "\"The house wakes on the last note.\""
+  ],
+  "solution": "Pull the red book, count the notes, and close the piano after note six.",
+  "gives": [
+   "Corkscrew"
+  ],
+  "letter": "",
+  "rooms": [
+   "Library",
+   "Attic",
+   "Bathroom with the red tub",
+   "Piano room"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "After note 1",
+     "After note 2",
+     "After note 3",
+     "After note 4",
+     "After note 5",
+     "After note 6",
+     "After note 7"
+    ],
+    "a": [
+     5
+    ],
+    "ask": "When do you close the piano?"
+   }
+  ]
+ },
+ {
+  "n": 24,
+  "title": "Every Clock",
+  "area": "Marrow House",
+  "type": "Numbers",
+  "goal": "Stop time in the room of clocks.",
+  "puzzle": "First find the wine barrel that is a door. Then make three broken clocks agree on the real time, 3:07.",
+  "clues": [
+   "Barrel years: 1911, 1922, 1933, 1945, 1955. One year breaks the pattern.",
+   "The tall clock is one hour fast.",
+   "The kitchen clock is twenty minutes slow.",
+   "You can see the third clock only in a mirror, and the mirror must show 3:07."
+  ],
+  "solution": "The door is barrel 1945, because the pattern adds 11 and it should be 1944. Set the tall clock to 4:07, the kitchen clock to 2:47 and the mirror clock to 8:53.",
+  "gives": [
+   "Stopped watch"
+  ],
+  "letter": "",
+  "rooms": [
+   "Room of clocks",
+   "Formal dining room",
+   "Doll room",
+   "Wine cellar"
+  ],
+  "at": [
+   1,
+   3,
+   3,
+   1
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "1911",
+     "1922",
+     "1933",
+     "1945",
+     "1955"
+    ],
+    "a": [
+     3
+    ],
+    "ask": "Which barrel is a door?"
+   },
+   {
+    "t": "code",
+    "a": "407",
+    "ask": "Set the tall clock.",
+    "f": "_:__"
+   },
+   {
+    "t": "code",
+    "a": "247",
+    "ask": "Set the kitchen clock.",
+    "f": "_:__"
+   },
+   {
+    "t": "code",
+    "a": "853",
+    "ask": "Set the mirror clock.",
+    "f": "_:__"
+   }
+  ]
+ },
+ {
+  "n": 25,
+  "title": "The House Is Alive",
+  "area": "Marrow House",
+  "type": "Boss",
+  "goal": "Beat the living heart of Marrow House.",
+  "puzzle": "Four pipes feed the heart. Each has a family name. Close them in the right order.",
+  "clues": [
+   "The family crypt: Edgar, born 1861. Ruth, born 1890. Clara, born 1874. Tom, born 1902.",
+   "\"The oldest blood first.\"",
+   "The youngest coffin is empty. Tom is here with you."
+  ],
+  "solution": "Close Edgar, Clara, Ruth, Tom. Use the stopped watch to freeze Tom before the last pipe. Wear the ring that falls from the wall.",
+  "gives": [
+   "Marrow ring"
+  ],
+  "letter": "I",
+  "rooms": [
+   "The hidden heart room",
+   "Greenhouse",
+   "Mirror room",
+   "Family crypt"
+  ],
+  "at": [
+   1,
+   3,
+   3
+  ],
+  "play": [
+   {
+    "t": "order",
+    "o": [
+     "Edgar",
+     "Ruth",
+     "Clara",
+     "Tom"
+    ],
+    "a": [
+     0,
+     2,
+     1,
+     3
+    ],
+    "ask": "Close the four pipes in order."
+   }
+  ]
+ },
+ {
+  "n": 26,
+  "title": "The House Without a Shadow",
+  "area": "Other haunted houses",
+  "type": "Observation",
+  "goal": "Choose the real one of two twin houses, then open its safe.",
+  "puzzle": "The houses look the same. Only one is real. The safe needs three digits.",
+  "clues": [
+   "Shine your light on both. A ghost has no shadow.",
+   "The ghost house has the number 801 over its door.",
+   "\"We are mirrors.\""
+  ],
+  "solution": "Enter the house that has a shadow. In a mirror, 801 becomes 108. The code is 108.",
+  "gives": [
+   "Rowing oar"
+  ],
+  "letter": "",
+  "rooms": [
+   "The Twin House",
+   "Basement with a well",
+   "The empty nursery home",
+   "Boarded house"
+  ],
+  "at": [
+   1,
+   3,
+   3
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "The house with a shadow",
+     "The house without a shadow"
+    ],
+    "a": [
+     0
+    ],
+    "ask": "Which house is real?"
+   },
+   {
+    "t": "code",
+    "a": "108",
+    "ask": "Code for the safe."
+   }
+  ]
+ },
+ {
+  "n": 27,
+  "title": "Upstairs by Boat",
+  "area": "Other haunted houses",
+  "type": "Numbers",
+  "goal": "Raise the water by exactly 4 steps to reach the attic window.",
+  "puzzle": "There are three handles: A raises the water 3 steps, B raises it 5 steps, and C lowers it 2 steps.",
+  "clues": [
+   "\"The handles break after three turns.\"",
+   "The mark on the wall is 4 steps above the water."
+  ],
+  "solution": "Turn A, A and C: 3 + 3 - 2 = 4.",
+  "gives": [
+   "Dry matches"
+  ],
+  "letter": "",
+  "rooms": [
+   "Drowned house",
+   "House of masks",
+   "House with the open cellar",
+   "Funeral home"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "sim",
+    "ask": "Raise the water by exactly 4 steps.",
+    "s": [
+     0,
+     0
+    ],
+    "acts": [
+     "Handle A (+3)",
+     "Handle B (+5)",
+     "Handle C (-2)"
+    ]
+   }
+  ]
+ },
+ {
+  "n": 28,
+  "title": "The First Cup Only",
+  "area": "Other haunted houses",
+  "type": "Logic",
+  "goal": "Learn what happened to the three sisters.",
+  "puzzle": "Mrs. Vale offers you tea. Drink one cup only, then tell her which sister was the killer.",
+  "clues": [
+   "\"Ivy is older than Rose.\"",
+   "\"Mrs. Vale is not the oldest.\"",
+   "\"Rose is not the youngest.\"",
+   "On the wall: \"The youngest pushed the oldest.\""
+  ],
+  "solution": "The order is Ivy, Rose, Mrs. Vale. Mrs. Vale is the youngest, so she pushed Ivy. Put Ivy's picture in front of her.",
+  "gives": [
+   "Widow's thread"
+  ],
+  "letter": "",
+  "rooms": [
+   "House of Mrs. Vale",
+   "Half-built house",
+   "Upstairs hallway",
+   "Burned house"
+  ],
+  "at": [
+   1,
+   3,
+   3,
+   1
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "Ivy",
+     "Rose",
+     "Mrs. Vale"
+    ],
+    "a": [
+     2
+    ],
+    "ask": "Who was the killer?"
+   }
+  ]
+ },
+ {
+  "n": 29,
+  "title": "Follow the Thread",
+  "area": "Other haunted houses",
+  "type": "Words",
+  "goal": "Find the hiding place in the widow's house.",
+  "puzzle": "Five buttons are sewn on a dress. Each has a letter. The word lock on the wall needs five letters.",
+  "clues": [
+   "\"Thread them by their holes. The poorest first.\"",
+   "One hole: A. Four holes: I. Two holes: T. Five holes: C. Three holes: T."
+  ],
+  "solution": "One to five holes spells ATTIC. The key is in the attic, behind the piles.",
+  "gives": [
+   "Spider house key"
+  ],
+  "letter": "",
+  "rooms": [
+   "Widow's sewing room",
+   "Trailer in the woods",
+   "The narrow house",
+   "Hoarder's house"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "word",
+    "a": "ATTIC",
+    "ask": "The word on the lock."
+   }
+  ]
+ },
+ {
+  "n": 30,
+  "title": "Your Own House",
+  "area": "Other haunted houses",
+  "type": "Observation",
+  "goal": "Get through the spider house and find the photo that is missing from your home.",
+  "puzzle": "Burn only the web on the door, then run. At home, put the birthday pictures in order by the candles on the cake.",
+  "clues": [
+   "The cakes have 3, 5, 6, 8 and 9 candles, and there is one empty frame.",
+   "Your family stopped saying one name after that year.",
+   "There is also no picture for 4, but nobody left a frame for it."
+  ],
+  "solution": "Put them in order: 3, 5, 6, empty, 8, 9. The empty frame is birthday 7. Behind it is a photo of you and a small girl.",
+  "gives": [
+   "Childhood photo"
+  ],
+  "letter": "N",
+  "rooms": [
+   "Your own house",
+   "Child's bedroom",
+   "House on the hill",
+   "Spider house"
+  ],
+  "at": [
+   1,
+   3,
+   3
+  ],
+  "play": [
+   {
+    "t": "order",
+    "o": [
+     "8 candles",
+     "Empty frame",
+     "3 candles",
+     "9 candles",
+     "5 candles",
+     "6 candles"
+    ],
+    "a": [
+     2,
+     4,
+     5,
+     1,
+     0,
+     3
+    ],
+    "ask": "Hang the pictures from first to last."
+   }
+  ]
+ },
+ {
+  "n": 31,
+  "title": "Four Roads",
+  "area": "Town streets",
+  "type": "Logic",
+  "goal": "Leave the crossroads. Three of the four roads lead back.",
+  "puzzle": "At the crossroads you see the church to the north and the clock tower to the east. Choose one road.",
+  "clues": [
+   "On the town sign: \"Turn your back on God.\"",
+   "\"Keep time on your left.\"",
+   "The number of people in town drops each time you go wrong."
+  ],
+  "solution": "Turn your back on the church, so you look south. The clock tower is now on your left. Walk south.",
+  "gives": [
+   "Town map"
+  ],
+  "letter": "",
+  "rooms": [
+   "Rainy crossroads",
+   "Market street",
+   "Church road",
+   "Foggy avenue",
+   "Therapy town sign"
+  ],
+  "at": [
+   1,
+   3,
+   4
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "North",
+     "East",
+     "South",
+     "West"
+    ],
+    "a": [
+     2
+    ],
+    "ask": "Which road do you take?"
+   }
+  ]
+ },
+ {
+  "n": 32,
+  "title": "The Caller Is You",
+  "area": "Town streets",
+  "type": "Words",
+  "goal": "Call the right number from the telephone corner.",
+  "puzzle": "The phone rings, but nobody speaks. You must call back. The number is a word on the phone keys.",
+  "clues": [
+   "Only four presses are needed.",
+   "Your own voice: \"Say the word you never said that night.\"",
+   "Keys: ABC is 2, DEF is 3, GHI is 4, JKL is 5, MNO is 6, PQRS is 7.",
+   "In the file: \"The child did not call for help.\""
+  ],
+  "solution": "The word is HELP, so press 4, 3, 5, 7.",
+  "gives": [
+   "Tomorrow's newspaper"
+  ],
+  "letter": "",
+  "rooms": [
+   "Telephone corner",
+   "Burning street",
+   "Steep hill street",
+   "Newspaper kiosk corner"
+  ],
+  "at": [
+   1,
+   3,
+   3,
+   1
+  ],
+  "play": [
+   {
+    "t": "code",
+    "a": "4357",
+    "ask": "Dial the number."
+   }
+  ]
+ },
+ {
+  "n": 33,
+  "title": "The Backwards Clock",
+  "area": "Town streets",
+  "type": "Numbers",
+  "goal": "Be in the clock tower at the right moment.",
+  "puzzle": "The newspaper says the attack is at 4:30. But the tower clock runs backwards. What will it show at 4:30?",
+  "clues": [
+   "\"At twelve, all clocks agree.\"",
+   "Each minute forward is one minute back on the tower."
+  ],
+  "solution": "Go four and a half hours back from 12:00. The clock shows 7:30. Take the gear at that moment and the attack stops.",
+  "gives": [
+   "Tower gear"
+  ],
+  "letter": "",
+  "rooms": [
+   "Clock tower square",
+   "Canal street",
+   "Dead end lane",
+   "Train crossing street"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "code",
+    "a": "730",
+    "ask": "What does the tower clock show at 4:30?",
+    "f": "_:__"
+   }
+  ]
+ },
+ {
+  "n": 34,
+  "title": "The Dark House",
+  "area": "Town streets",
+  "type": "Numbers",
+  "goal": "Knock on the one safe door in the dead-end street.",
+  "puzzle": "Each night one house is dark. Find out which house is dark tonight.",
+  "clues": [
+   "On a calendar, the last five nights: house 1, house 2, house 4, house 7, house 11.",
+   "\"He always walks one house further than the night before.\""
+  ],
+  "solution": "The steps are +1, +2, +3, +4, so the next step is +5. Knock on house 16.",
+  "gives": [
+   "Bus token"
+  ],
+  "letter": "",
+  "rooms": [
+   "Suburb cul-de-sac",
+   "Train crossing street",
+   "Main Street",
+   "Maple Street"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "code",
+    "a": "16",
+    "ask": "Which house do you knock on?"
+   }
+  ]
+ },
+ {
+  "n": 35,
+  "title": "Never Sit at the Back",
+  "area": "Town streets",
+  "type": "Memory",
+  "goal": "Ride the night bus and get off alive.",
+  "puzzle": "The gear starts the old bus. At the last stop, the driver asks: \"How many are on my bus?\"",
+  "clues": [
+   "At the start there are nine people, and you are one of them.",
+   "Stop one: three get off, five get on.",
+   "Stop two: six get off, one gets on.",
+   "Stop three: four get off, two get on."
+  ],
+  "solution": "9 - 3 + 5 = 11. 11 - 6 + 1 = 6. 6 - 4 + 2 = 4. Answer: four.",
+  "gives": [
+   "Alley gate key"
+  ],
+  "letter": "T",
+  "rooms": [
+   "Bus stop at night",
+   "Snowed-in street",
+   "Protest square",
+   "Highway out of town"
+  ],
+  "at": [
+   1,
+   3,
+   3,
+   1
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9"
+    ],
+    "a": [
+     3
+    ],
+    "ask": "How many people are on the bus?"
+   }
+  ]
+ },
+ {
+  "n": 36,
+  "title": "The Word in the Rain",
+  "area": "Shops & back alleys",
+  "type": "Words",
+  "goal": "Say the password at the alley door.",
+  "puzzle": "The door sits under a red sign that says SLAUGHTER. One letter is broken and dark.",
+  "clues": [
+   "The man behind the door: \"Say what the sign says tonight.\"",
+   "Only the first letter is dark."
+  ],
+  "solution": "Without the S, the sign says LAUGHTER.",
+  "gives": [
+   "Music box key"
+  ],
+  "letter": "",
+  "rooms": [
+   "Neon alley in the rain",
+   "Tattoo parlour",
+   "Antique shop",
+   "Brick alley"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "word",
+    "a": "LAUGHTER",
+    "ask": "The password."
+   }
+  ]
+ },
+ {
+  "n": 37,
+  "title": "The Toy Scale",
+  "area": "Shops & back alleys",
+  "type": "Numbers",
+  "goal": "Balance the toy scale while the toys are frozen.",
+  "puzzle": "A bear and a doll sit on the left side. Put only blocks on the right side.",
+  "clues": [
+   "\"One bear is as heavy as two dolls.\"",
+   "\"One doll is as heavy as three blocks.\"",
+   "Each turn of the music box freezes the toys for ten seconds."
+  ],
+  "solution": "A bear is 6 blocks and a doll is 3 blocks, so use 9 blocks.",
+  "gives": [
+   "Glass eye"
+  ],
+  "letter": "",
+  "rooms": [
+   "Toy shop",
+   "Parking garage",
+   "Bookshop",
+   "Abandoned mall"
+  ],
+  "at": [
+   1,
+   3,
+   3
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12"
+    ],
+    "a": [
+     4
+    ],
+    "ask": "How many blocks go on the right side?"
+   }
+  ]
+ },
+ {
+  "n": 38,
+  "title": "Anything Except Coins",
+  "area": "Shops & back alleys",
+  "type": "Trading",
+  "goal": "Get a parcel of meat from the butcher without money.",
+  "puzzle": "Four shop owners trade in a circle. Each wants a riddle.",
+  "clues": [
+   "Pawn shop: \"I want an eye that never closes.\"",
+   "Tailor: \"I want hands that cannot hold.\"",
+   "Barber: \"I want an eye that cannot see.\"",
+   "Butcher: \"I want teeth that cannot bite.\""
+  ],
+  "solution": "Give the glass eye to the pawn shop for a clock. Give the clock (hands) to the tailor for a needle. Give the needle (eye) to the barber for a comb. Give the comb (teeth) to the butcher.",
+  "gives": [
+   "Butcher's parcel"
+  ],
+  "letter": "",
+  "rooms": [
+   "Pawn shop",
+   "Flower shop",
+   "Fire escape alley",
+   "Tailor's shop",
+   "Barber shop",
+   "Butcher shop"
+  ],
+  "at": [
+   1,
+   3,
+   4,
+   0
+  ],
+  "play": [
+   {
+    "t": "order",
+    "o": [
+     "Comb",
+     "Glass eye",
+     "Needle",
+     "Clock"
+    ],
+    "a": [
+     1,
+     3,
+     2,
+     0
+    ],
+    "ask": "What do you give to the pawn shop, the tailor, the barber and the butcher?"
+   }
+  ]
+ },
+ {
+  "n": 39,
+  "title": "The Record in Reverse",
+  "area": "Shops & back alleys",
+  "type": "Words",
+  "goal": "Find out where to sit in the old cinema.",
+  "puzzle": "The record sings strange words. The same words are printed on the label.",
+  "clues": [
+   "On the label: NEVES TAES EVIF WOR.",
+   "\"He says it all, from the end to the start.\""
+  ],
+  "solution": "Read all the letters backwards: ROW FIVE SEAT SEVEN.",
+  "gives": [
+   "Cinema ticket"
+  ],
+  "letter": "",
+  "rooms": [
+   "Record shop",
+   "Abandoned mall",
+   "Cat lady's alley",
+   "Old cinema front"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "code",
+    "a": "57",
+    "ask": "Row, then seat.",
+    "f": "row _ seat _"
+   }
+  ]
+ },
+ {
+  "n": 40,
+  "title": "When the Screen Goes White",
+  "area": "Shops & back alleys",
+  "type": "Logic",
+  "goal": "Learn the shape of the master key from the film.",
+  "puzzle": "Sit in row five, seat seven. The film shows four people in a line. Their heights are the four cuts of the key, from 1 (shortest) to 4 (tallest).",
+  "clues": [
+   "\"The tallest is third.\"",
+   "\"The shortest is second.\"",
+   "\"The first is shorter than the last.\"",
+   "Look away when the screen is white."
+  ],
+  "solution": "The heights are 2, 1, 4, 3. Cut the key 2-1-4-3 at the locksmith.",
+  "gives": [
+   "Master key"
+  ],
+  "letter": "H",
+  "rooms": [
+   "Cinema hall",
+   "Closed supermarket",
+   "Flower shop",
+   "Locksmith"
+  ],
+  "at": [
+   1,
+   3,
+   3,
+   1
+  ],
+  "play": [
+   {
+    "t": "code",
+    "a": "2143",
+    "ask": "Cut the key."
+   }
+  ]
+ },
+ {
+  "n": 41,
+  "title": "Swing Left",
+  "area": "The Hush forest",
+  "type": "Observation",
+  "goal": "Follow the lantern path through a forest with no sound.",
+  "puzzle": "At every fork, two lanterns swing. Follow the one that swings to the left. One fork is different.",
+  "clues": [
+   "Carved in the gate: \"Left is life.\"",
+   "At the third fork, the path turns around and you see the lanterns from behind.",
+   "\"From behind, left is right.\""
+  ],
+  "solution": "Follow the lantern that swings left at each fork. At the third fork, choose the one that swings right, because you see it from behind.",
+  "gives": [
+   "Forest lantern"
+  ],
+  "letter": "",
+  "rooms": [
+   "Forest entrance",
+   "River crossing",
+   "Forest of crosses",
+   "Hanging lanterns path"
+  ],
+  "at": [
+   1,
+   3,
+   3
+  ],
+  "play": [
+   {
+    "t": "order",
+    "o": [
+     "The one that swings left",
+     "The one that swings right"
+    ],
+    "a": [
+     0,
+     0,
+     1,
+     0
+    ],
+    "ask": "Four forks. Which lantern do you follow at each one?",
+    "rep": 1
+   }
+  ]
+ },
+ {
+  "n": 42,
+  "title": "The Weather Tree",
+  "area": "The Hush forest",
+  "type": "Logic",
+  "goal": "Melt the frozen forest with gifts for the old oak.",
+  "puzzle": "It is snowing. You need sun. Three gifts change the weather: a feather brings wind, a shell brings rain, and a mirror brings sun.",
+  "clues": [
+   "\"Wind stops snow.\"",
+   "\"Rain stops wind.\"",
+   "\"Sun stops rain.\"",
+   "\"The oak takes only the gift that stops today's weather.\""
+  ],
+  "solution": "Hang the feather, then the shell, then the mirror.",
+  "gives": [
+   "Warm stone"
+  ],
+  "letter": "",
+  "rooms": [
+   "Old mother oak",
+   "Camp site, torn tents",
+   "Burnt forest",
+   "Frozen forest"
+  ],
+  "at": [
+   1,
+   3,
+   3,
+   1
+  ],
+  "play": [
+   {
+    "t": "order",
+    "o": [
+     "Mirror",
+     "Feather",
+     "Shell"
+    ],
+    "a": [
+     1,
+     2,
+     0
+    ],
+    "ask": "Hang three gifts on the oak."
+   }
+  ]
+ },
+ {
+  "n": 43,
+  "title": "Teeth for the Witch",
+  "area": "The Hush forest",
+  "type": "Logic",
+  "goal": "Find the poison bottle so that you can drink a safe one.",
+  "puzzle": "There are three bottles. One is poison. Only the poison bottle lies.",
+  "clues": [
+   "Red says: \"Green is safe.\"",
+   "Blue says: \"Red is poison.\"",
+   "Green says: \"Red is safe.\""
+  ],
+  "solution": "Blue is the poison. Then red and green tell the truth and only blue lies. Drink red or green.",
+  "gives": [
+   "Dream mushroom"
+  ],
+  "letter": "",
+  "rooms": [
+   "Witch's hut",
+   "Web hollow",
+   "Fallen giant tree",
+   "Mushroom ring"
+  ],
+  "at": [
+   1,
+   3,
+   3
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "Red",
+     "Blue",
+     "Green"
+    ],
+    "a": [
+     1
+    ],
+    "ask": "Which bottle is the poison?"
+   }
+  ]
+ },
+ {
+  "n": 44,
+  "title": "Two Steps, Then Break",
+  "area": "The Hush forest",
+  "type": "Numbers",
+  "goal": "Cross the rope bridge with wolves behind you.",
+  "puzzle": "The bridge has twelve boards. Some break at once.",
+  "clues": [
+   "\"The wolf walks on every third board.\"",
+   "\"The deer walks on every fourth board.\"",
+   "\"Walk where nobody has walked.\""
+  ],
+  "solution": "Step only on 1, 2, 5, 7, 10 and 11. Throw the meat parcel first, to stop the wolves.",
+  "gives": [
+   "Wolf whistle"
+  ],
+  "letter": "",
+  "rooms": [
+   "Rope bridge",
+   "Doll tree",
+   "Abandoned ranger station",
+   "Wolf den"
+  ],
+  "at": [
+   1,
+   3,
+   3
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12"
+    ],
+    "a": [
+     0,
+     1,
+     4,
+     6,
+     9,
+     10
+    ],
+    "ask": "Which boards are safe? Choose all of them."
+   }
+  ]
+ },
+ {
+  "n": 45,
+  "title": "Midnight at the Stones",
+  "area": "The Hush forest",
+  "type": "Boss",
+  "goal": "Beat the thing with antlers and make the lonely door appear.",
+  "puzzle": "Four stones have moon pictures. Light them in the right order while it hunts you.",
+  "clues": [
+   "The pictures: full moon, thin moon, no moon, half moon.",
+   "\"Let the moon grow.\"",
+   "It turns its head when it hears the whistle."
+  ],
+  "solution": "Eat the mushroom to see the pictures. Light no moon, thin moon, half moon, full moon. Blow the whistle to send it away before each stone.",
+  "gives": [
+   "Swamp boots"
+  ],
+  "letter": "C",
+  "rooms": [
+   "Stone circle",
+   "Hunter's tower",
+   "The watching trees",
+   "Heart of the forest"
+  ],
+  "at": [
+   1,
+   3,
+   3
+  ],
+  "play": [
+   {
+    "t": "order",
+    "o": [
+     "Full moon",
+     "Thin moon",
+     "No moon",
+     "Half moon"
+    ],
+    "a": [
+     2,
+     1,
+     3,
+     0
+    ],
+    "ask": "Light the four stones."
+   }
+  ]
+ },
+ {
+  "n": 46,
+  "title": "Hands from the Water",
+  "area": "Blackwater swamp",
+  "type": "Pattern",
+  "goal": "Cross the long walkway. Hands grab from the left or the right.",
+  "puzzle": "The hands follow a pattern. After eight grabs, the fog hides them. You must know the next two.",
+  "clues": [
+   "The first eight grabs: left, left, right, left, left, right, left, left.",
+   "If they grab from the left, stand on the right."
+  ],
+  "solution": "The pattern is left, left, right. Grab nine comes from the right and grab ten from the left. Stand left, then right.",
+  "gives": [
+   "Boat pole"
+  ],
+  "letter": "",
+  "rooms": [
+   "Long wooden walkway",
+   "Leech pool",
+   "Flooded graveyard",
+   "Rotten tree house",
+   "Swamp edge"
+  ],
+  "at": [
+   1,
+   4
+  ],
+  "play": [
+   {
+    "t": "order",
+    "o": [
+     "From the left",
+     "From the right"
+    ],
+    "a": [
+     1,
+     0
+    ],
+    "ask": "Where do grab nine and grab ten come from?",
+    "rep": 1
+   }
+  ]
+ },
+ {
+  "n": 47,
+  "title": "The Black Box",
+  "area": "Blackwater swamp",
+  "type": "Pattern",
+  "goal": "Open the black box of the crashed plane.",
+  "puzzle": "Your own voice counts how high the plane is. The last number is missing. It is the code.",
+  "clues": [
+   "\"9000. 7000. 5500. 4500...\"",
+   "\"We fell more slowly each time. Always by the same amount.\""
+  ],
+  "solution": "The steps are 2000, 1500, 1000, so the next is 500. The code is 4000.",
+  "gives": [
+   "Signal gun"
+  ],
+  "letter": "",
+  "rooms": [
+   "Crashed plane",
+   "Sunken village",
+   "Lake of the drowned",
+   "Mud pit with hands"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "code",
+    "a": "4000",
+    "ask": "The missing number."
+   }
+  ]
+ },
+ {
+  "n": 48,
+  "title": "Eight Candles",
+  "area": "Blackwater swamp",
+  "type": "Pattern",
+  "goal": "Stop the ritual before the ninth candle burns.",
+  "puzzle": "Nine candles stand in a circle, numbered 1 to 9. You can steal only one. Take the one that they will light last.",
+  "clues": [
+   "The first four are lit in this order: 1, 5, 9, 4.",
+   "\"Always four steps around the circle.\""
+  ],
+  "solution": "Keep adding 4: 1, 5, 9, 4, 8, 3, 7, 2, 6. Steal candle 6.",
+  "gives": [
+   "Ritual candle"
+  ],
+  "letter": "",
+  "rooms": [
+   "Swamp ritual island",
+   "The sinking church",
+   "Fog bank",
+   "Witch's boat"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "Candle 1",
+     "Candle 2",
+     "Candle 3",
+     "Candle 4",
+     "Candle 5",
+     "Candle 6",
+     "Candle 7",
+     "Candle 8",
+     "Candle 9"
+    ],
+    "a": [
+     5
+    ],
+    "ask": "Which candle do you steal?"
+   }
+  ]
+ },
+ {
+  "n": 49,
+  "title": "Drain the Swamp",
+  "area": "Blackwater swamp",
+  "type": "Numbers",
+  "goal": "Pump the water out without breaking the pipes.",
+  "puzzle": "Three pumps give a pressure of 4, 6 and 9. Turn on the right ones.",
+  "clues": [
+   "\"Below 15 nothing moves. Above 15 the pipe breaks.\"",
+   "Each pump is on or off."
+  ],
+  "solution": "Turn on pumps 6 and 9: together exactly 15.",
+  "gives": [
+   "Pump wheel"
+  ],
+  "letter": "",
+  "rooms": [
+   "Old pump station",
+   "Lake cabin",
+   "Lily pond",
+   "Alligator nest"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "Pump 4",
+     "Pump 6",
+     "Pump 9"
+    ],
+    "a": [
+     1,
+     2
+    ],
+    "ask": "Turn on the right pumps."
+   }
+  ]
+ },
+ {
+  "n": 50,
+  "title": "One Lever, Two Towns",
+  "area": "Blackwater swamp",
+  "type": "Boss",
+  "goal": "Save both towns from the broken dam.",
+  "puzzle": "The lever sends the water to one of two towns. The third way is hidden: a gate with no wheel. It has three doors: low, middle and high.",
+  "clues": [
+   "On the wall: \"It gives you two choices. It always gives you two choices.\"",
+   "\"Open the top first and the weight stays below. Open the bottom first and the wall falls.\""
+  ],
+  "solution": "Do not touch the lever. Put the pump wheel on the hidden gate and open high, middle, low. The water goes into the mouth of the swamp. Throw the ritual candle in after it.",
+  "gives": [
+   "Bell rope"
+  ],
+  "letter": "H",
+  "rooms": [
+   "Broken dam",
+   "Fisherman's shack",
+   "Alligator nest",
+   "Mouth of the swamp"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "order",
+    "o": [
+     "Lever: north town",
+     "Lever: south town",
+     "Low door",
+     "Middle door",
+     "High door"
+    ],
+    "a": [
+     4,
+     3,
+     2
+    ],
+    "ask": "What do you open, and in which order?"
+   }
+  ]
+ },
+ {
+  "n": 51,
+  "title": "Nobody Points at Her",
+  "area": "Cemetery and church",
+  "type": "Logic",
+  "goal": "Find the angel that holds the key.",
+  "puzzle": "Five stone angels point at each other. Start with the angel nobody points at and follow the hands.",
+  "clues": [
+   "Anna points at Clara. Beth points at Anna. Clara points at Eva. Dora points at Beth.",
+   "Eva points at nothing. Her hand is closed."
+  ],
+  "solution": "Start with Dora: Dora, Beth, Anna, Clara, Eva. Look at Eva through the lens. The key is in her closed hand.",
+  "gives": [
+   "Cemetery key"
+  ],
+  "letter": "",
+  "rooms": [
+   "Cemetery gate",
+   "Pet cemetery",
+   "Gravedigger's shed",
+   "Weeping angel garden"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "order",
+    "o": [
+     "Anna",
+     "Beth",
+     "Clara",
+     "Dora",
+     "Eva"
+    ],
+    "a": [
+     3,
+     1,
+     0,
+     2,
+     4
+    ],
+    "ask": "Touch the angels in order."
+   }
+  ]
+ },
+ {
+  "n": 52,
+  "title": "One Grave Is Yours",
+  "area": "Cemetery and church",
+  "type": "Observation",
+  "goal": "Find your own grave.",
+  "puzzle": "Read the dates. One grave cannot be real.",
+  "clues": [
+   "Stone 1: 1902 to 1961.",
+   "Stone 2: 1931 to 1954.",
+   "Stone 3: 1950 to 1949.",
+   "Stone 4: 1888 to 1950."
+  ],
+  "solution": "Stone 3. Nobody dies before they are born. The gravedigger left his shovel there.",
+  "gives": [
+   "Shovel"
+  ],
+  "letter": "",
+  "rooms": [
+   "Rows of graves",
+   "Priest's bedroom",
+   "Confession box",
+   "The open grave"
+  ],
+  "at": [
+   1,
+   3,
+   3,
+   1
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "1902 to 1961",
+     "1931 to 1954",
+     "1950 to 1949",
+     "1888 to 1950"
+    ],
+    "a": [
+     2
+    ],
+    "ask": "Which grave is yours?"
+   }
+  ]
+ },
+ {
+  "n": 53,
+  "title": "Give Them Names",
+  "area": "Cemetery and church",
+  "type": "Logic",
+  "goal": "Give three nameless dead their names back.",
+  "puzzle": "Dig up three things: a violin, a pair of boots and a wedding ring. Give each one to Anna, Ben or Cora.",
+  "clues": [
+   "\"Ben could not play music.\"",
+   "\"Anna never married, and she could not play music.\"",
+   "\"Cora walked barefoot, and she never married.\""
+  ],
+  "solution": "Cora gets the violin, Anna gets the boots and Ben gets the ring.",
+  "gives": [
+   "Blessing"
+  ],
+  "letter": "",
+  "rooms": [
+   "Moonlit mass grave",
+   "Catacomb hall",
+   "Bone chapel",
+   "War memorial"
+  ],
+  "at": [
+   1,
+   3,
+   3
+  ],
+  "play": [
+   {
+    "t": "order",
+    "o": [
+     "Violin",
+     "Boots",
+     "Ring"
+    ],
+    "a": [
+     1,
+     2,
+     0
+    ],
+    "ask": "What do you give to Anna, to Ben and to Cora?"
+   }
+  ]
+ },
+ {
+  "n": 54,
+  "title": "Four Coffins",
+  "area": "Cemetery and church",
+  "type": "Observation",
+  "goal": "Bring the moonlight to the altar.",
+  "puzzle": "The ring opens the family tomb. Four stone coffins of different heights stand between the window and the altar. Each has a mirror on top. Put them in order.",
+  "clues": [
+   "\"The light comes down like a stair.\"",
+   "The window is high. The altar is low."
+  ],
+  "solution": "Put them from the highest at the window to the lowest at the altar.",
+  "gives": [
+   "Hymn page"
+  ],
+  "letter": "",
+  "rooms": [
+   "Marrow family tomb",
+   "Baptism room",
+   "Church exterior",
+   "Inside the mausoleum"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "order",
+    "o": [
+     "0.9 m",
+     "1.8 m",
+     "0.6 m",
+     "1.3 m"
+    ],
+    "a": [
+     1,
+     3,
+     0,
+     2
+    ],
+    "ask": "Coffins from the window to the altar."
+   }
+  ]
+ },
+ {
+  "n": 55,
+  "title": "The Musical Dead",
+  "area": "Cemetery and church",
+  "type": "Sound",
+  "goal": "Finish the hymn and end the black mass.",
+  "puzzle": "Two words are missing in the hymn. Play them on the organ. The keys are the letters A to G.",
+  "clues": [
+   "\"I was buried, but I am not _ _ _ _.\"",
+   "\"Come to the light and show your _ _ _ _.\"",
+   "Four letters each, only A to G.",
+   "\"Then ring the time when everything stopped.\""
+  ],
+  "solution": "Play D-E-A-D, then F-A-C-E. Tie the rope to the bell and ring 3 times, wait, then 7 times.",
+  "gives": [
+   "School key"
+  ],
+  "letter": "A",
+  "rooms": [
+   "Organ loft",
+   "Black mass",
+   "Church nave",
+   "Bell tower"
+  ],
+  "at": [
+   1,
+   3,
+   3,
+   1
+  ],
+  "play": [
+   {
+    "t": "word",
+    "a": "DEAD",
+    "ask": "I was buried, but I am not..."
+   },
+   {
+    "t": "word",
+    "a": "FACE",
+    "ask": "Come to the light and show your..."
+   },
+   {
+    "t": "code",
+    "a": "37",
+    "ask": "Ring the bell: first count, then second count."
+   }
+  ]
+ },
+ {
+  "n": 56,
+  "title": "The Right Answer",
+  "area": "Ravenhill School",
+  "type": "Pattern",
+  "goal": "Answer the teacher's question.",
+  "puzzle": "On the board: 1, then 11, then 21, then 1211. What comes next?",
+  "clues": [
+   "\"Do not count. Read out loud what you see.\"",
+   "Line two says: \"one 1\". Line three says: \"two 1s\"."
+  ],
+  "solution": "Read 1211: one 1, one 2, two 1s. The answer is 111221.",
+  "gives": [
+   "White chalk"
+  ],
+  "letter": "",
+  "rooms": [
+   "Classroom 1B",
+   "Teacher's lounge",
+   "School library",
+   "School theatre",
+   "Detention room"
+  ],
+  "at": [
+   1,
+   4
+  ],
+  "play": [
+   {
+    "t": "code",
+    "a": "111221",
+    "ask": "What comes next?"
+   }
+  ]
+ },
+ {
+  "n": 57,
+  "title": "Water First",
+  "area": "Ravenhill School",
+  "type": "Mixing",
+  "goal": "Mix an acid to melt a rusty lock.",
+  "puzzle": "Three bottles: acid, water and blue salt. The order is important.",
+  "clues": [
+   "On the wall: \"Never pour water into acid.\"",
+   "\"Salt goes in last, and then count to five.\""
+  ],
+  "solution": "Water, then acid, then blue salt. Wait five seconds and take the flask.",
+  "gives": [
+   "Acid flask"
+  ],
+  "letter": "",
+  "rooms": [
+   "Science lab",
+   "Kindergarten room",
+   "School basement",
+   "Art classroom"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "order",
+    "o": [
+     "Acid",
+     "Water",
+     "Blue salt"
+    ],
+    "a": [
+     1,
+     0,
+     2
+    ],
+    "ask": "Mix three bottles."
+   }
+  ]
+ },
+ {
+  "n": 58,
+  "title": "Say It Three Times",
+  "area": "Ravenhill School",
+  "type": "Words",
+  "goal": "Find the name of the missing girl.",
+  "puzzle": "Use the acid to open the only locker with a rusty lock. Inside are four numbers. Turn them into letters.",
+  "clues": [
+   "The numbers: 12, 9, 12, 25.",
+   "\"A is 1. Z is 26.\"",
+   "In the bathroom: \"Say my name three times.\""
+  ],
+  "solution": "12 is L, 9 is I, 12 is L, 25 is Y. Say LILY three times at the mirror. She gives you her ribbon.",
+  "gives": [
+   "Hair ribbon"
+  ],
+  "letter": "",
+  "rooms": [
+   "Locker corridor",
+   "Music classroom",
+   "School playground",
+   "Girls' bathroom"
+  ],
+  "at": [
+   1,
+   3,
+   3
+  ],
+  "play": [
+   {
+    "t": "word",
+    "a": "LILY",
+    "ask": "Say her name."
+   }
+  ]
+ },
+ {
+  "n": 59,
+  "title": "Paint a Door",
+  "area": "Ravenhill School",
+  "type": "Observation",
+  "goal": "Paint a door that becomes real.",
+  "puzzle": "You must know the right colours. The empty swimming pool shows them, but not in the light.",
+  "clues": [
+   "\"The pool is full when it is dark.\"",
+   "In the dark, a picture shines on the water: a door with a blue frame, a red middle and a white handle."
+  ],
+  "solution": "Turn off the lights at the pool and look at the picture. Draw the door with chalk, then paint it blue, red and white.",
+  "gives": [
+   "Painted key"
+  ],
+  "letter": "",
+  "rooms": [
+   "Swimming pool",
+   "Gymnasium",
+   "School bus depot",
+   "Art classroom"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "order",
+    "o": [
+     "Red",
+     "Green",
+     "White",
+     "Blue",
+     "Black"
+    ],
+    "a": [
+     3,
+     0,
+     2
+    ],
+    "ask": "Paint the frame, the middle and the handle."
+   }
+  ]
+ },
+ {
+  "n": 60,
+  "title": "Question One",
+  "area": "Ravenhill School",
+  "type": "Story",
+  "goal": "Pass the exam that nobody has passed.",
+  "puzzle": "The paper has only one question: \"Who did you leave behind?\"",
+  "clues": [
+   "The girl in your photo wears a ribbon.",
+   "It is the same ribbon that you got at the mirror.",
+   "On the back of the photo: \"Me and my little sister.\""
+  ],
+  "solution": "Write LILY. The girl you forgot is your sister.",
+  "gives": [
+   "Hotel booking"
+  ],
+  "letter": "I",
+  "rooms": [
+   "Exam hall",
+   "Principal's office",
+   "School roof garden",
+   "School front"
+  ],
+  "at": [
+   1,
+   3,
+   3
+  ],
+  "play": [
+   {
+    "t": "word",
+    "a": "LILY",
+    "ask": "Who did you leave behind?"
+   }
+  ]
+ },
+ {
+  "n": 61,
+  "title": "Perfect Manners",
+  "area": "Grand Marrow Hotel",
+  "type": "Numbers",
+  "goal": "Tell the receptionist your room number.",
+  "puzzle": "She will not say it, because that is not polite. She gives you a riddle.",
+  "clues": [
+   "\"It has three digits, and the middle one is zero.\"",
+   "\"Together they make ten.\"",
+   "\"The last is four more than the first.\""
+  ],
+  "solution": "3 + 0 + 7 = 10, and 7 is four more than 3. Room 307.",
+  "gives": [
+   "Room 307 key"
+  ],
+  "letter": "",
+  "rooms": [
+   "Hotel lobby",
+   "Hotel bar",
+   "Staff kitchen of the hotel",
+   "Hotel boiler basement"
+  ],
+  "at": [
+   1,
+   3,
+   3
+  ],
+  "play": [
+   {
+    "t": "code",
+    "a": "307",
+    "ask": "Your room number."
+   }
+  ]
+ },
+ {
+  "n": 62,
+  "title": "Count Down to Zero",
+  "area": "Grand Marrow Hotel",
+  "type": "Numbers",
+  "goal": "Leave the endless hallway.",
+  "puzzle": "You stand at door 19. The exit is door 0. A left turn takes away 3. A right turn takes away 5.",
+  "clues": [
+   "\"Below zero there is no floor.\"",
+   "You can turn in any order."
+  ],
+  "solution": "Three left turns and two right turns: 9 + 10 = 19.",
+  "gives": [
+   "Bellboy cap"
+  ],
+  "letter": "",
+  "rooms": [
+   "Endless hallway",
+   "Hotel garden maze",
+   "Tennis court",
+   "Room 307",
+   "Service stairs"
+  ],
+  "at": [
+   1,
+   4
+  ],
+  "play": [
+   {
+    "t": "sim",
+    "ask": "Reach door 0.",
+    "s": [
+     19
+    ],
+    "acts": [
+     "Turn left (-3)",
+     "Turn right (-5)"
+    ]
+   }
+  ]
+ },
+ {
+  "n": 63,
+  "title": "A Floor Not on the Panel",
+  "area": "Grand Marrow Hotel",
+  "type": "Observation",
+  "goal": "Ride the lift to the secret floor.",
+  "puzzle": "The panel has buttons from 1 to 12. But the service stairs have one floor more.",
+  "clues": [
+   "Count the floors on the stairs: there are thirteen.",
+   "Two buttons are worn: 1 and 3.",
+   "\"Press them like one.\""
+  ],
+  "solution": "Press 1 and 3 at the same time to reach floor 13. Wear the cap, so the manager thinks you work here.",
+  "gives": [
+   "Manager's seal"
+  ],
+  "letter": "",
+  "rooms": [
+   "Hotel elevator",
+   "Honeymoon suite",
+   "Hotel laundry chute",
+   "The manager's floor"
+  ],
+  "at": [
+   1,
+   3,
+   3
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "11",
+     "12"
+    ],
+    "a": [
+     0,
+     2
+    ],
+    "ask": "Which buttons do you press together?"
+   }
+  ]
+ },
+ {
+  "n": 64,
+  "title": "The Third Step Is a Bow",
+  "area": "Grand Marrow Hotel",
+  "type": "Sound",
+  "goal": "Cross the ballroom without being noticed.",
+  "puzzle": "Everybody dances the same steps. Copy them and move to the far door.",
+  "clues": [
+   "The dance card: forward, left, bow. Back, left, bow.",
+   "\"This is a waltz. Count to three.\"",
+   "One dancer in the mirror has no reflection. Stay away from him."
+  ],
+  "solution": "Always bow on the third beat. Repeat the six steps and you move left across the room to the door.",
+  "gives": [
+   "Ballroom mask"
+  ],
+  "letter": "",
+  "rooms": [
+   "Grand ballroom",
+   "Conference room",
+   "The bathtub room",
+   "Hotel garden maze"
+  ],
+  "at": [
+   1,
+   3,
+   3
+  ],
+  "play": [
+   {
+    "t": "order",
+    "o": [
+     "Forward",
+     "Back",
+     "Left",
+     "Right",
+     "Bow"
+    ],
+    "a": [
+     0,
+     2,
+     4,
+     1,
+     2,
+     4
+    ],
+    "ask": "Dance six steps.",
+    "rep": 1
+   }
+  ]
+ },
+ {
+  "n": 65,
+  "title": "She Owns Every Room",
+  "area": "Grand Marrow Hotel",
+  "type": "Boss",
+  "goal": "Beat the Lady of the Hotel.",
+  "puzzle": "Three doors stand in her bedroom. Each goes to a room where you slept. Go through them in the right order.",
+  "clues": [
+   "\"Begin where you were a child.\"",
+   "\"Then the room where they locked you.\"",
+   "\"Then the room where your bags are waiting.\"",
+   "The seal closes each door behind you."
+  ],
+  "solution": "Your own house, the isolation cell, then room 307. Take off the mask in room 307. When she sees your real face, she has no power.",
+  "gives": [
+   "Carnival ticket"
+  ],
+  "letter": "R",
+  "rooms": [
+   "Penthouse",
+   "Hotel pool",
+   "Hotel at night",
+   "Hotel attic storage"
+  ],
+  "at": [
+   1,
+   3,
+   3,
+   1
+  ],
+  "play": [
+   {
+    "t": "order",
+    "o": [
+     "Room 307",
+     "Your own house",
+     "The isolation cell"
+    ],
+    "a": [
+     1,
+     2,
+     0
+    ],
+    "ask": "Go through three doors in order."
+   }
+  ]
+ },
+ {
+  "n": 66,
+  "title": "You Pay to Leave",
+  "area": "Smile Carnival",
+  "type": "Numbers",
+  "goal": "Spend exactly 10 coins on three different rides.",
+  "puzzle": "The gate opens only if your pockets are empty.",
+  "clues": [
+   "The wheel costs 1. The horses cost 3. The cars cost 4. The mirror maze costs 6.",
+   "\"Three rides. No more, no less.\"",
+   "The candy man says: \"The pink part is safe.\""
+  ],
+  "solution": "The wheel, the horses and the maze: 1 + 3 + 6 = 10.",
+  "gives": [
+   "Stamped ticket"
+  ],
+  "letter": "",
+  "rooms": [
+   "Carnival gate",
+   "Fortune teller's tent",
+   "Bumper car arena",
+   "Inside the big top",
+   "Cotton candy cart"
+  ],
+  "at": [
+   1,
+   3,
+   4
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "Wheel (1)",
+     "Horses (3)",
+     "Cars (4)",
+     "Mirror maze (6)"
+    ],
+    "a": [
+     0,
+     1,
+     3
+    ],
+    "ask": "Choose three rides."
+   }
+  ]
+ },
+ {
+  "n": 67,
+  "title": "Your Real Reflection",
+  "area": "Smile Carnival",
+  "type": "Observation",
+  "goal": "Find the way out of the mirror maze.",
+  "puzzle": "You see many copies of yourself. Only one is a real reflection. Follow it.",
+  "clues": [
+   "You wear the stopped watch. It says 3:07.",
+   "Some copies have a watch that says 3:07. One has a watch that says 8:53."
+  ],
+  "solution": "A real mirror turns the clock around, so 3:07 looks like 8:53. Walk to the copy with 8:53.",
+  "gives": [
+   "Mirror shard"
+  ],
+  "letter": "",
+  "rooms": [
+   "Mirror maze",
+   "Carnival graveyard of rides",
+   "Roller coaster wreck",
+   "Puppet theatre"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "Watch shows 3:07 (left hall)",
+     "Watch shows 3:07 (stairs)",
+     "Watch shows 8:53 (red arch)",
+     "Watch shows 3:07 (far wall)"
+    ],
+    "a": [
+     2
+    ],
+    "ask": "Which copy is your real reflection?"
+   }
+  ]
+ },
+ {
+  "n": 68,
+  "title": "Twelve Costumes",
+  "area": "Smile Carnival",
+  "type": "Numbers",
+  "goal": "Find out which clown is alive.",
+  "puzzle": "There are twelve costumes with numbers. One is missing from the room, because somebody is wearing it.",
+  "clues": [
+   "On the hangers: 4, 11, 2, 9, 6, 1, 12, 3, 8, 5, 10.",
+   "The children at the booth: \"Tell us his number and we will hold him.\""
+  ],
+  "solution": "Number 7 is missing. Tell the children \"seven\".",
+  "gives": [
+   "Red nose"
+  ],
+  "letter": "",
+  "rooms": [
+   "Clown dressing room",
+   "Ferris wheel",
+   "Popcorn alley",
+   "Lost children booth"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "code",
+    "a": "7",
+    "ask": "Tell the children his number."
+   }
+  ]
+ },
+ {
+  "n": 69,
+  "title": "Four Bullets",
+  "area": "Smile Carnival",
+  "type": "Numbers",
+  "goal": "Win the key to the cages at the shooting gallery.",
+  "puzzle": "Score exactly 50 points with exactly four bullets.",
+  "clues": [
+   "A duck is 7 points. A rabbit is 11 points. The Doctor is 16 points.",
+   "\"Do not shoot the family.\"",
+   "Use the mirror shard to see which targets are painted people and which are real."
+  ],
+  "solution": "Two Doctors, one rabbit and one duck: 16 + 16 + 11 + 7 = 50.",
+  "gives": [
+   "Prisoners' help"
+  ],
+  "letter": "",
+  "rooms": [
+   "Shooting gallery",
+   "Strong man tower",
+   "Carousel at midnight",
+   "Freak show wagons"
+  ],
+  "at": [
+   1,
+   3,
+   3
+  ],
+  "play": [
+   {
+    "t": "sim",
+    "ask": "Score exactly 50 with four bullets.",
+    "s": [
+     0,
+     0
+    ],
+    "acts": [
+     "Duck (7)",
+     "Rabbit (11)",
+     "Doctor (16)"
+    ]
+   }
+  ]
+ },
+ {
+  "n": 70,
+  "title": "Encore",
+  "area": "Smile Carnival",
+  "type": "Boss",
+  "goal": "Beat the Ringmaster in his last show.",
+  "puzzle": "The crowd claps in a pattern. Ring the stage bell with the next number to end the show.",
+  "clues": [
+   "The claps: 2, 3, 5, 7.",
+   "\"Numbers that nobody can divide.\"",
+   "Wear the red nose and he thinks that you are clown seven."
+  ],
+  "solution": "Ring the bell 11 times, the next prime number. The prisoners pull down the curtain on him. Under the stage you find a small shoe.",
+  "gives": [
+   "Lily's shoe"
+  ],
+  "letter": "I",
+  "rooms": [
+   "Final show stage",
+   "Ghost train station",
+   "Mouth ride",
+   "Puppet theatre"
+  ],
+  "at": [
+   1,
+   3,
+   3
+  ],
+  "play": [
+   {
+    "t": "code",
+    "a": "11",
+    "ask": "How many times do you ring the bell?"
+   }
+  ]
+ },
+ {
+  "n": 71,
+  "title": "The Thirteenth Scarecrow",
+  "area": "Harrow Farm",
+  "type": "Observation",
+  "goal": "Find the scarecrow that is alive.",
+  "puzzle": "There were twelve scarecrows in the day. Now there are thirteen.",
+  "clues": [
+   "The wind comes from the west.",
+   "Straw always bends with the wind.",
+   "Twelve coats blow to the east."
+  ],
+  "solution": "Find the coat that does not blow to the east. That one is breathing. Do not touch it. Take the straw coat from the one next to it.",
+  "gives": [
+   "Straw coat"
+  ],
+  "letter": "",
+  "rooms": [
+   "Scarecrow field",
+   "The old well",
+   "Root cellar",
+   "Grain silo",
+   "Farm gate"
+  ],
+  "at": [
+   1,
+   3,
+   4
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "1: coat blows east",
+     "2: coat blows east",
+     "3: coat blows east",
+     "4: coat blows east",
+     "5: coat blows east",
+     "6: coat blows east",
+     "7: coat blows east",
+     "8: coat blows east",
+     "9: coat blows west",
+     "10: coat blows east",
+     "11: coat blows east",
+     "12: coat blows east",
+     "13: coat blows east"
+    ],
+    "a": [
+     8
+    ],
+    "ask": "Which scarecrow is alive?"
+   }
+  ]
+ },
+ {
+  "n": 72,
+  "title": "The Corn Leans Away",
+  "area": "Harrow Farm",
+  "type": "Observation",
+  "goal": "Walk through the corn maze to the middle.",
+  "puzzle": "At each of four crossings, the corn leans to one side.",
+  "clues": [
+   "\"Corn is afraid of him. It leans away.\"",
+   "Crossing one leans left. Crossing two leans right. Crossing three leans right. Crossing four leans left."
+  ],
+  "solution": "The corn leans away from the hunter, so go the same way as the corn: left, right, right, left.",
+  "gives": [
+   "Corn knife"
+  ],
+  "letter": "",
+  "rooms": [
+   "The corn maze",
+   "Chicken coop",
+   "Pumpkin patch",
+   "Windmill"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "order",
+    "o": [
+     "Left",
+     "Right"
+    ],
+    "a": [
+     0,
+     1,
+     1,
+     0
+    ],
+    "ask": "Four crossings. Which way do you go?",
+    "rep": 1
+   }
+  ]
+ },
+ {
+  "n": 73,
+  "title": "Fox, Hen and Corn",
+  "area": "Harrow Farm",
+  "type": "Logic",
+  "goal": "Bring three things over the pig ditch.",
+  "puzzle": "The board can carry you and one thing. If you leave them alone, the fox eats the hen and the hen eats the corn.",
+  "clues": [
+   "\"Nobody gets hurt when you are watching.\"",
+   "You can also bring something back."
+  ],
+  "solution": "Take the hen over. Go back and take the fox. Bring the hen back with you. Take the corn over. Go back and take the hen.",
+  "gives": [
+   "Barn key"
+  ],
+  "letter": "",
+  "rooms": [
+   "Red barn",
+   "Family living room",
+   "Crop circle",
+   "Pig pen"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "sim",
+    "ask": "Bring all three to the far side.",
+    "s": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "acts": [
+     "Cross alone",
+     "Take the fox",
+     "Take the hen",
+     "Take the corn"
+    ]
+   }
+  ]
+ },
+ {
+  "n": 74,
+  "title": "Fix the Tractor",
+  "area": "Harrow Farm",
+  "type": "Numbers",
+  "goal": "Choose the right gear and start the tractor.",
+  "puzzle": "The motor gear has 8 teeth and turns 6 times. The wheel must turn exactly 2 times. Choose the wheel gear: 12, 16 or 24 teeth.",
+  "clues": [
+   "\"Teeth times turns is the same on both sides.\"",
+   "Cut a belt with the corn knife."
+  ],
+  "solution": "8 x 6 = 48, and 48 / 2 = 24. Use the gear with 24 teeth.",
+  "gives": [
+   "Tractor"
+  ],
+  "letter": "",
+  "rooms": [
+   "Tractor shed",
+   "Inside the barn",
+   "Slaughter shed",
+   "Windmill"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "12 teeth",
+     "16 teeth",
+     "24 teeth"
+    ],
+    "a": [
+     2
+    ],
+    "ask": "Which wheel gear do you use?"
+   }
+  ]
+ },
+ {
+  "n": 75,
+  "title": "Eat, or Be Eaten",
+  "area": "Harrow Farm",
+  "type": "Boss",
+  "goal": "Give the father the plate with sleeping powder.",
+  "puzzle": "Seven people sit at a round table, in seats 1 to 7. At each bell, every plate moves two seats to the right, so the plate at seat 1 goes to seat 3. The bell rings five times.",
+  "clues": [
+   "The father sits in seat 6.",
+   "After seat 7 comes seat 1 again.",
+   "You may put powder on one plate before the first bell."
+  ],
+  "solution": "Put it on the plate at seat 3. It goes 3, 5, 7, 2, 4, 6. When he sleeps, drive the tractor through the north gate.",
+  "gives": [
+   "Farm cheese"
+  ],
+  "letter": "S",
+  "rooms": [
+   "Harrow family dinner",
+   "Burial field",
+   "Farmhouse front",
+   "Water tower at the farm"
+  ],
+  "at": [
+   1,
+   3,
+   3
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "Seat 1",
+     "Seat 2",
+     "Seat 3",
+     "Seat 4",
+     "Seat 5",
+     "Seat 6",
+     "Seat 7"
+    ],
+    "a": [
+     2
+    ],
+    "ask": "Which plate gets the powder?"
+   }
+  ]
+ },
+ {
+  "n": 76,
+  "title": "Give Him Cheese",
+  "area": "Tunnels and metro",
+  "type": "Logic",
+  "goal": "Find the bad cheese before the Rat King eats it.",
+  "puzzle": "Cut the cheese into nine pieces. One piece has poison and is a little heavier. You can use the scale only two times.",
+  "clues": [
+   "The scale shows left, right or equal.",
+   "\"Two times. Then I am hungry.\""
+  ],
+  "solution": "Weigh three against three. The heavy group has the poison. If they are equal, it is in the other three. Then weigh one against one from that group. If they are equal, it is the third.",
+  "gives": [
+   "Rat king's crown"
+  ],
+  "letter": "",
+  "rooms": [
+   "Sewer entrance",
+   "Crashed train",
+   "Spider-web tunnel",
+   "Rat king's nest"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "weigh",
+    "ask": "Find the heavy piece. You can weigh twice."
+   }
+  ]
+ },
+ {
+  "n": 77,
+  "title": "The Song of the Valves",
+  "area": "Tunnels and metro",
+  "type": "Sound",
+  "goal": "Empty the flooded tunnel.",
+  "puzzle": "Turn three valves in the right order. An old worker sings a song.",
+  "clues": [
+   "\"First the one that weeps.\"",
+   "\"Then the one that screams.\"",
+   "\"Last the one that sleeps.\"",
+   "One valve drips. One is silent. One blows steam."
+  ],
+  "solution": "The dripping valve, the steam valve, the silent valve.",
+  "gives": [
+   "Metro token"
+  ],
+  "letter": "",
+  "rooms": [
+   "Valve room",
+   "Homeless camp",
+   "Church crypt passage",
+   "Flooded tunnel"
+  ],
+  "at": [
+   1,
+   3,
+   3,
+   1
+  ],
+  "play": [
+   {
+    "t": "order",
+    "o": [
+     "The silent valve",
+     "The dripping valve",
+     "The steam valve"
+    ],
+    "a": [
+     1,
+     2,
+     0
+    ],
+    "ask": "Turn three valves."
+   }
+  ]
+ },
+ {
+  "n": 78,
+  "title": "Two Trains",
+  "area": "Tunnels and metro",
+  "type": "Numbers",
+  "goal": "Cross the tracks at the only safe moment.",
+  "puzzle": "Two ghost trains go through the station. When both pass together, the guard cannot hear you.",
+  "clues": [
+   "It is 2:31, and both trains have just passed.",
+   "The black train comes every 12 minutes.",
+   "The white train comes every 18 minutes."
+  ],
+  "solution": "They come together again after 36 minutes, at 3:07.",
+  "gives": [
+   "Conductor's punch"
+  ],
+  "letter": "",
+  "rooms": [
+   "Ticket hall",
+   "Main sewer tunnel",
+   "Metro entrance",
+   "Metro platform"
+  ],
+  "at": [
+   1,
+   3,
+   3
+  ],
+  "play": [
+   {
+    "t": "code",
+    "a": "307",
+    "ask": "When do both trains pass together again?",
+    "f": "_:__"
+   }
+  ]
+ },
+ {
+  "n": 79,
+  "title": "Keep Them Asleep",
+  "area": "Tunnels and metro",
+  "type": "Sound",
+  "goal": "Walk through the train and find one ticket without waking the passengers.",
+  "puzzle": "The floor makes noise. You can only step when the wheels are loud. Punch the ticket that does not belong here.",
+  "clues": [
+   "The wheels: clack, clack, clack, silence.",
+   "The metro closed in 1939.",
+   "The tickets say 1931, 1935, 1938 and 1947."
+  ],
+  "solution": "Take three steps, then stop, and repeat. The wrong ticket is 1947, because the station was already closed.",
+  "gives": [
+   "Bunker paper"
+  ],
+  "letter": "",
+  "rooms": [
+   "Metro car",
+   "Drain to the sea",
+   "Track walk",
+   "Abandoned station"
+  ],
+  "at": [
+   1,
+   3,
+   3
+  ],
+  "play": [
+   {
+    "t": "order",
+    "o": [
+     "Step",
+     "Stop"
+    ],
+    "a": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "ask": "One round of the wheels.",
+    "rep": 1
+   },
+   {
+    "t": "pick",
+    "o": [
+     "1931",
+     "1935",
+     "1938",
+     "1947"
+    ],
+    "a": [
+     3
+    ],
+    "ask": "Which ticket do you punch?"
+   }
+  ]
+ },
+ {
+  "n": 80,
+  "title": "Seven Names, Six Beds",
+  "area": "Tunnels and metro",
+  "type": "Logic",
+  "goal": "Find out who had no bed in the bunker. Her name opens the box.",
+  "puzzle": "Seven people: Ada, Bruno, Carl, Dora, Emil, Fay and Gus. Six beds have broken name plates.",
+  "clues": [
+   "The names on the beds have 3, 3, 3, 4, 4 and 5 letters.",
+   "One name with four letters starts with C.",
+   "The other name with four letters ends with L."
+  ],
+  "solution": "Carl starts with C, so the other bed is Emil. The name without a bed is DORA. Then jump on the train that never stops. The crown makes the rats bite its brake.",
+  "gives": [
+   "Miner's lamp"
+  ],
+  "letter": "M",
+  "rooms": [
+   "Hidden bunker",
+   "Smugglers' tunnel",
+   "Four-way junction",
+   "The train that never stops"
+  ],
+  "at": [
+   1,
+   3,
+   3
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "Ada",
+     "Bruno",
+     "Carl",
+     "Dora",
+     "Emil",
+     "Fay",
+     "Gus"
+    ],
+    "a": [
+     3
+    ],
+    "ask": "Who had no bed?"
+   }
+  ]
+ },
+ {
+  "n": 81,
+  "title": "The Flame Knows",
+  "area": "Mercy Mine and caves",
+  "type": "Observation",
+  "goal": "Choose the right one of three tunnels.",
+  "puzzle": "Hold your lamp in front of each tunnel and look at the flame.",
+  "clues": [
+   "\"A blue flame means gas.\"",
+   "\"A flame that stands still means a dead end.\"",
+   "\"A flame that bends has found moving air.\"",
+   "Tunnel 1: it stands still. Tunnel 2: it bends and is blue. Tunnel 3: it bends and is yellow."
+  ],
+  "solution": "Tunnel 3. There is moving air and no gas.",
+  "gives": [
+   "Pickaxe"
+  ],
+  "letter": "",
+  "rooms": [
+   "Mine entrance",
+   "Worm tunnels",
+   "Lost miners' shrine",
+   "First tunnel"
+  ],
+  "at": [
+   1,
+   3,
+   3,
+   1
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "Tunnel 1",
+     "Tunnel 2",
+     "Tunnel 3"
+    ],
+    "a": [
+     2
+    ],
+    "ask": "Which tunnel do you take?"
+   }
+  ]
+ },
+ {
+  "n": 82,
+  "title": "The Cage",
+  "area": "Mercy Mine and caves",
+  "type": "Numbers",
+  "goal": "Balance the elevator cage and go down.",
+  "puzzle": "You weigh 70 kg and your bag weighs 5 kg. Put the same weight on the other side with exactly three sacks.",
+  "clues": [
+   "The sacks: 10 kg, 20 kg, 25 kg, 35 kg and 40 kg.",
+   "\"Too light and you fall. Too heavy and you fly.\""
+  ],
+  "solution": "You need 75 kg: 10 + 25 + 40.",
+  "gives": [
+   "Brake handle"
+  ],
+  "letter": "",
+  "rooms": [
+   "The elevator cage",
+   "Fire cavern",
+   "Underground lake",
+   "Miners' camp"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "10 kg",
+     "20 kg",
+     "25 kg",
+     "35 kg",
+     "40 kg"
+    ],
+    "a": [
+     0,
+     2,
+     4
+    ],
+    "ask": "Choose exactly three sacks."
+   }
+  ]
+ },
+ {
+  "n": 83,
+  "title": "The Last Word",
+  "area": "Mercy Mine and caves",
+  "type": "Words",
+  "goal": "Make the crystals open the stone door.",
+  "puzzle": "The door opens only when the crystals say \"open\". But the crystals repeat only the last word that you say.",
+  "clues": [
+   "The word \"open\" in your own voice does nothing.",
+   "The thing in the dark attacks when you begin with the word \"open\".",
+   "\"Say much. End well.\""
+  ],
+  "solution": "Say any sentence that does not begin with \"open\" but ends with it, for example: \"I hope you never open.\" The crystals repeat \"open\".",
+  "gives": [
+   "Singing crystal"
+  ],
+  "letter": "",
+  "rooms": [
+   "Crystal cavern",
+   "Fossil wall",
+   "Hidden silver vault",
+   "Bat cave"
+  ],
+  "at": [
+   1,
+   3,
+   3
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "Open the door.",
+     "Please let me out.",
+     "I hope you never open.",
+     "Open, I said, open."
+    ],
+    "a": [
+     2
+    ],
+    "ask": "What do you say to the crystals?"
+   }
+  ]
+ },
+ {
+  "n": 84,
+  "title": "Two Slow Fuses",
+  "area": "Mercy Mine and caves",
+  "type": "Numbers",
+  "goal": "Open the timer box after exactly 45 seconds.",
+  "puzzle": "You have two fuses. Each burns for exactly 60 seconds, but not at the same speed everywhere. You have no clock.",
+  "clues": [
+   "\"Half a fuse is not half a minute.\"",
+   "\"A fire can start at both ends.\""
+  ],
+  "solution": "Light fuse one at both ends and fuse two at one end. When fuse one is gone, 30 seconds have passed. Now light the other end of fuse two. It burns 15 seconds more. That makes 45.",
+  "gives": [
+   "Dynamite"
+  ],
+  "letter": "",
+  "rooms": [
+   "Dynamite store",
+   "Nest of eggs",
+   "Bottomless pit",
+   "Collapsed shaft"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "One end of fuse one",
+     "Both ends of fuse one",
+     "One end of fuse two",
+     "Both ends of fuse two"
+    ],
+    "a": [
+     1,
+     2
+    ],
+    "ask": "What do you light first?"
+   },
+   {
+    "t": "pick",
+    "o": [
+     "Wait",
+     "Light the other end of fuse two",
+     "Put out fuse two"
+    ],
+    "a": [
+     1
+    ],
+    "ask": "Fuse one is gone. What now?"
+   }
+  ]
+ },
+ {
+  "n": 85,
+  "title": "What They Found",
+  "area": "Mercy Mine and caves",
+  "type": "Boss",
+  "goal": "Bury the eye under the mine again.",
+  "puzzle": "You have only two sticks of dynamite and five pillars. All five must fall.",
+  "clues": [
+   "\"Pillar 3 holds up pillars 1 and 2.\"",
+   "\"Pillar 2 holds up pillar 4.\"",
+   "\"Pillar 5 stands alone.\"",
+   "The eye closes when it hears the word \"sleep\"."
+  ],
+  "solution": "Put dynamite on pillars 3 and 5. When 3 falls, 1 and 2 fall, and then 4. Hold the crystal and end your sentence with \"sleep\", so that it repeats the word while you work.",
+  "gives": [
+   "Silver bar"
+  ],
+  "letter": "I",
+  "rooms": [
+   "The heart of the mine",
+   "Cart ride",
+   "Fungus garden",
+   "The sealed door"
+  ],
+  "at": [
+   1,
+   3,
+   3,
+   1
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "Pillar 1",
+     "Pillar 2",
+     "Pillar 3",
+     "Pillar 4",
+     "Pillar 5"
+    ],
+    "a": [
+     2,
+     4
+    ],
+    "ask": "Where do you put two sticks of dynamite?"
+   }
+  ]
+ },
+ {
+  "n": 86,
+  "title": "Every Train Says Now",
+  "area": "Railway and factory",
+  "type": "Numbers",
+  "goal": "Find your platform.",
+  "puzzle": "Four trains wait at platforms 3, 5, 8 and 9. Only one is real.",
+  "clues": [
+   "\"My number is not prime.\"",
+   "\"The numbers next to me are not prime either.\"",
+   "Stand still when they count the living."
+  ],
+  "solution": "Platform 9. The numbers 3 and 5 are prime. Next to 8 is 7, which is prime. Next to 9 are 8 and 10, which are not.",
+  "gives": [
+   "Train ticket"
+  ],
+  "letter": "",
+  "rooms": [
+   "Old train station",
+   "Freight yard",
+   "Dining car",
+   "Inside the warehouse",
+   "Platform nine"
+  ],
+  "at": [
+   1,
+   3,
+   4
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "Platform 3",
+     "Platform 5",
+     "Platform 8",
+     "Platform 9"
+    ],
+    "a": [
+     3
+    ],
+    "ask": "Which platform is real?"
+   }
+  ]
+ },
+ {
+  "n": 87,
+  "title": "Save Both Trains",
+  "area": "Railway and factory",
+  "type": "Logic",
+  "goal": "Stop two trains from crashing on one track.",
+  "puzzle": "A slow train and a fast train go the same way, and the fast one is behind. One short side track lies between them and the bridge.",
+  "clues": [
+   "\"The side track holds only one train.\"",
+   "Lever 1 opens the side track. Lever 2 closes it. Lever 3 stops the slow train. Lever 4 lets it go."
+  ],
+  "solution": "Lever 1, so the slow train goes in. Lever 3 to stop it there. Lever 2, so the fast train goes past. Then levers 1 and 4 to let the slow train out.",
+  "gives": [
+   "Signal flag"
+  ],
+  "letter": "",
+  "rooms": [
+   "Signal box",
+   "Factory at night",
+   "Sewing floor",
+   "Break room lockers"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "order",
+    "o": [
+     "1: open the side track",
+     "2: close the side track",
+     "3: stop the slow train",
+     "4: let the slow train go"
+    ],
+    "a": [
+     0,
+     2,
+     1,
+     0,
+     3
+    ],
+    "ask": "Pull the levers.",
+    "rep": 1
+   }
+  ]
+ },
+ {
+  "n": 88,
+  "title": "Feed the Fire",
+  "area": "Railway and factory",
+  "type": "Numbers",
+  "goal": "Bring the steam engine to a pressure of exactly 65.",
+  "puzzle": "The pressure is 30. One shovel of coal adds 15. One bucket of water takes away 10.",
+  "clues": [
+   "\"Over 70 it explodes.\"",
+   "Use as few steps as possible."
+  ],
+  "solution": "Coal, coal, water, coal: 30, 45, 60, 50, 65. Three times coal at the start gives 75, and that is too much.",
+  "gives": [
+   "Steam engine"
+  ],
+  "letter": "",
+  "rooms": [
+   "Steam engine",
+   "Sleeper car",
+   "Power station",
+   "Railway bridge"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "sim",
+    "ask": "Bring the pressure to exactly 65.",
+    "max": 12,
+    "s": [
+     30
+    ],
+    "acts": [
+     "Coal (+15)",
+     "Water (-10)"
+    ]
+   }
+  ]
+ },
+ {
+  "n": 89,
+  "title": "The Bare Foot",
+  "area": "Railway and factory",
+  "type": "Observation",
+  "goal": "Find the doll that is not a doll.",
+  "puzzle": "Hundreds of dolls move on the belt. One is a copy of your sister.",
+  "clues": [
+   "The order form from room 307: \"Blue ribbon. Left foot bare. Do not sell.\"",
+   "Many dolls have a blue ribbon. Some have a bare foot. Only one has both."
+  ],
+  "solution": "Find the doll with a blue ribbon and a bare left foot. Put Lily's shoe on it. It speaks with her voice.",
+  "gives": [
+   "Doll's voice"
+  ],
+  "letter": "",
+  "rooms": [
+   "Doll factory line",
+   "Scrap yard",
+   "Loading dock",
+   "Factory office"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "Blue ribbon, both shoes",
+     "Red ribbon, left foot bare",
+     "Blue ribbon, right foot bare",
+     "Blue ribbon, left foot bare",
+     "No ribbon, left foot bare"
+    ],
+    "a": [
+     3
+    ],
+    "ask": "Which doll is not a doll?"
+   }
+  ]
+ },
+ {
+  "n": 90,
+  "title": "Silver Bullets",
+  "area": "Railway and factory",
+  "type": "Numbers",
+  "goal": "Melt the silver but not the gold inside it.",
+  "puzzle": "Bring the silver bar on the steam engine. Set the oven to the right heat: 500, 1000 or 1500 degrees.",
+  "clues": [
+   "On the wall: \"Silver melts at 962. Gold melts at 1064.\"",
+   "\"Gold in the bullet breaks the gun.\"",
+   "Red barrels burn. Black barrels remember."
+  ],
+  "solution": "Set the oven to 1000. The silver melts and the gold stays hard. Use a red barrel for the fire. Lily's voice tells you when to pour.",
+  "gives": [
+   "Silver bullets"
+  ],
+  "letter": "N",
+  "rooms": [
+   "Furnace room",
+   "Break room lockers",
+   "Machine hall",
+   "Chemical storage"
+  ],
+  "at": [
+   1,
+   3,
+   3
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "500 degrees",
+     "1000 degrees",
+     "1500 degrees"
+    ],
+    "a": [
+     1
+    ],
+    "ask": "Set the oven."
+   },
+   {
+    "t": "pick",
+    "o": [
+     "Red barrel",
+     "Black barrel"
+    ],
+    "a": [
+     0
+    ],
+    "ask": "What do you burn?"
+   }
+  ]
+ },
+ {
+  "n": 91,
+  "title": "199 Steps",
+  "area": "Harbour and lighthouse",
+  "type": "Numbers",
+  "goal": "Pass the thing that walks down the stairs.",
+  "puzzle": "You start at step 0 and go up. It starts at step 199 and comes down. For every step that you take, it takes two.",
+  "clues": [
+   "There are holes in the wall where you can hide: at step 30, step 60 and step 90.",
+   "You want to be as high as possible before you meet."
+  ],
+  "solution": "You meet it after 66 steps, because 66 + 132 = 198. Hide at step 60. When you are there, it is at step 79.",
+  "gives": [
+   "Lighthouse key"
+  ],
+  "letter": "",
+  "rooms": [
+   "Lighthouse",
+   "Seaside motel",
+   "Mermaid pool",
+   "Old arcade",
+   "Lighthouse stairs"
+  ],
+  "at": [
+   1,
+   4
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "Step 30",
+     "Step 60",
+     "Step 90"
+    ],
+    "a": [
+     1
+    ],
+    "ask": "Where do you hide?"
+   }
+  ]
+ },
+ {
+  "n": 92,
+  "title": "A Name in the Light",
+  "area": "Harbour and lighthouse",
+  "type": "Words",
+  "goal": "Answer the signal from the sea.",
+  "puzzle": "A ship sends light signals. Read them with the code card and send the same word back.",
+  "clues": [
+   "The signal: .-..",
+   "..",
+   ".-..",
+   "-.--",
+   "Code card: H is ...., I is .., L is .-.., N is -., Y is -.--"
+  ],
+  "solution": "The word is LILY. Send it back with the lamp.",
+  "gives": [
+   "Lighthouse beam"
+  ],
+  "letter": "",
+  "rooms": [
+   "Lamp room",
+   "Dock of missing boats",
+   "Sea cave",
+   "Lighthouse stairs"
+  ],
+  "at": [
+   1,
+   2,
+   2,
+   0,
+   0
+  ],
+  "play": [
+   {
+    "t": "word",
+    "a": "LILY",
+    "ask": "Send the word back."
+   }
+  ]
+ },
+ {
+  "n": 93,
+  "title": "Low Tide",
+  "area": "Harbour and lighthouse",
+  "type": "Logic",
+  "goal": "Open the captain's box before the water comes back.",
+  "puzzle": "Turn the ship's compass to four directions in the right order.",
+  "clues": [
+   "The captain's log: \"I looked north.\"",
+   "\"I turned right.\"",
+   "\"I turned around.\"",
+   "\"I turned left, and it was there.\""
+  ],
+  "solution": "North, east, west, south.",
+  "gives": [
+   "Captain's key"
+  ],
+  "letter": "",
+  "rooms": [
+   "Shipwreck on the beach",
+   "Cliff path",
+   "Beach of dolls",
+   "Captain's cabin"
+  ],
+  "at": [
+   1,
+   3,
+   3,
+   1
+  ],
+  "play": [
+   {
+    "t": "order",
+    "o": [
+     "North",
+     "East",
+     "South",
+     "West"
+    ],
+    "a": [
+     0,
+     1,
+     3,
+     2
+    ],
+    "ask": "Turn the compass."
+   }
+  ]
+ },
+ {
+  "n": 94,
+  "title": "Container Seven",
+  "area": "Harbour and lighthouse",
+  "type": "Numbers",
+  "goal": "Put the missing container in the right place.",
+  "puzzle": "The containers stand in a square of three by three. In every row, column and diagonal, the numbers make the same sum.",
+  "clues": [
+   "Top row: 2, empty, 6.",
+   "Middle row: 9, 5, 1.",
+   "Bottom row: 4, 3, 8.",
+   "Use the crane and choose container 3, 7 or 10."
+  ],
+  "solution": "Each line makes 15, so the empty place is 7. Something inside container seven scratches. Open it: a man gives you his horn and runs away.",
+  "gives": [
+   "Fog horn"
+  ],
+  "letter": "",
+  "rooms": [
+   "Cargo hold",
+   "Submarine",
+   "Net maker's hut",
+   "Engine room of the ship"
+  ],
+  "at": [
+   1,
+   3,
+   3,
+   1
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "Container 3",
+     "Container 7",
+     "Container 10"
+    ],
+    "a": [
+     1
+    ],
+    "ask": "Which container is missing?"
+   }
+  ]
+ },
+ {
+  "n": 95,
+  "title": "Turn the Light on Him",
+  "area": "Harbour and lighthouse",
+  "type": "Boss",
+  "goal": "Beat the Fog Man.",
+  "puzzle": "Only light can hurt him. He walks to the sound of the horn and arrives after 3 seconds. The beam turns clockwise, one direction each second: N, NE, E, SE, S, SW, W, NW.",
+  "clues": [
+   "The horn stands in the east, so he always comes to the east.",
+   "He must arrive when the beam is in the east."
+  ],
+  "solution": "Blow the horn when the beam points northwest. After 3 seconds it goes N, NE, E and hits him. Do this three times, then shoot the silver bullets.",
+  "gives": [
+   "Dream key"
+  ],
+  "letter": "E",
+  "rooms": [
+   "The Fog Man's ship",
+   "Harbour at night",
+   "Fish market",
+   "Storm pier"
+  ],
+  "at": [
+   1,
+   0
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "North",
+     "Northeast",
+     "East",
+     "Southeast",
+     "South",
+     "Southwest",
+     "West",
+     "Northwest"
+    ],
+    "a": [
+     7
+    ],
+    "ask": "Where does the beam point when you blow the horn?"
+   }
+  ]
+ },
+ {
+  "n": 96,
+  "title": "Follow What Falls",
+  "area": "The Other Therapy",
+  "type": "Observation",
+  "goal": "Find the way up in a street that is upside down.",
+  "puzzle": "You walk on the sky. Every stair takes you down again.",
+  "clues": [
+   "\"To go up, follow what falls.\"",
+   "Here the rain falls up."
+  ],
+  "solution": "Walk where the rain falls. It lifts you to the stairs into the sky.",
+  "gives": [
+   "Falling feather"
+  ],
+  "letter": "",
+  "rooms": [
+   "Upside-down street",
+   "Falling house",
+   "Ocean in the living room",
+   "Endless therapy couch",
+   "Stairs into the sky"
+  ],
+  "at": [
+   1,
+   4
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "Take the stairs up",
+     "Walk where the rain falls",
+     "Climb the lamp post",
+     "Wait for the feather to land"
+    ],
+    "a": [
+     1
+    ],
+    "ask": "How do you go up?"
+   }
+  ]
+ },
+ {
+  "n": 97,
+  "title": "One Minute Later",
+  "area": "The Other Therapy",
+  "type": "Observation",
+  "goal": "Choose the right door in the field of doors.",
+  "puzzle": "Six doors show six rooms you have seen: the hall, the kitchen, the diner, the school, the hotel and the therapy circle. Five are dreams.",
+  "clues": [
+   "There is a clock in each room.",
+   "\"In a dream, time does not move.\"",
+   "Five clocks show 3:07. In the therapy circle, the clock shows 3:08."
+  ],
+  "solution": "Go through the door to the therapy circle. It is the only place where time moves.",
+  "gives": [
+   "Door handle"
+  ],
+  "letter": "",
+  "rooms": [
+   "Field of doors",
+   "Hospital of paper",
+   "Library with no floor",
+   "Teeth cave"
+  ],
+  "at": [
+   1,
+   3,
+   3
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "The hall 3:07",
+     "The kitchen 3:07",
+     "The diner 3:07",
+     "The school 3:07",
+     "The hotel 3:07",
+     "The therapy circle 3:08"
+    ],
+    "a": [
+     5
+    ],
+    "ask": "Which door is real?"
+   }
+  ]
+ },
+ {
+  "n": 98,
+  "title": "Your Shadow Fights You",
+  "area": "The Other Therapy",
+  "type": "Logic",
+  "goal": "Beat your own shadow under the black sun.",
+  "puzzle": "It is as strong as you, and it knows every move. It always walks in the opposite direction.",
+  "clues": [
+   "You go left, it goes right. You go forward, it goes back.",
+   "The lake is five steps behind the shadow.",
+   "\"Only the lake can hold it.\""
+  ],
+  "solution": "Do not fight. Walk five steps forward, toward it. It goes five steps back and falls into the lake.",
+  "gives": [
+   "Your shadow"
+  ],
+  "letter": "",
+  "rooms": [
+   "The black sun",
+   "The eye above the town",
+   "Puppet town",
+   "Mirror lake"
+  ],
+  "at": [
+   1,
+   3,
+   3
+  ],
+  "play": [
+   {
+    "t": "order",
+    "o": [
+     "Forward",
+     "Back",
+     "Left",
+     "Right",
+     "Attack"
+    ],
+    "a": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "ask": "Five moves.",
+    "rep": 1
+   }
+  ]
+ },
+ {
+  "n": 99,
+  "title": "Nineteen Letters",
+  "area": "The Other Therapy",
+  "type": "Words",
+  "goal": "Read the sentence that you have collected through the whole game.",
+  "puzzle": "Each of the 19 areas before this one gave you one letter. Put them in the order of the areas. The sentence has five words.",
+  "clues": [
+   "The words have 3, 5, 5, 2 and 4 letters.",
+   "The film shows nine chairs and eight patients.",
+   "In your first file: \"One of them does not know.\""
+  ],
+  "solution": "T-H-E N-I-N-T-H C-H-A-I-R I-S M-I-N-E: THE NINTH CHAIR IS MINE.",
+  "gives": [
+   "The ninth chair"
+  ],
+  "letter": "",
+  "rooms": [
+   "Theatre of memory",
+   "Corridor of eyes",
+   "Room of the giant chair",
+   "Your empty chair"
+  ],
+  "at": [
+   1,
+   3,
+   3
+  ],
+  "play": [
+   {
+    "t": "word",
+    "a": "THENINTHCHAIRISMINE",
+    "ask": "Read the sentence.",
+    "f": "___ _____ _____ __ ____"
+   }
+  ]
+ },
+ {
+  "n": 100,
+  "title": "The Way Out",
+  "area": "The Other Therapy",
+  "type": "Final",
+  "goal": "End the last therapy session and open the gates.",
+  "puzzle": "Every boss sits in the circle. The Doctor counts to ten. One chair is empty. The clock lock from your first mission is on the gate again.",
+  "clues": [
+   "\"The ninth chair is mine.\"",
+   "On your first night, the time was 3:07.",
+   "In the only real room, time moved on."
+  ],
+  "solution": "Sit in the ninth chair before he says ten. Put the photo in the middle and say LILY. Then set the gate to 3:08, one minute later than the night you stopped.",
+  "gives": [
+   "The end"
+  ],
+  "letter": "",
+  "rooms": [
+   "Group therapy circle",
+   "Forest of hands",
+   "Clock desert",
+   "Your empty chair",
+   "The way out"
+  ],
+  "at": [
+   1,
+   3,
+   4
+  ],
+  "play": [
+   {
+    "t": "pick",
+    "o": [
+     "Run to the gate",
+     "Sit in the ninth chair",
+     "Give the chair to someone else"
+    ],
+    "a": [
+     1
+    ],
+    "ask": "The Doctor counts to ten.",
+    "say": {
+     "0": "You run. You wake up at the front gates again.",
+     "2": "Someone else sits down. The Doctor hands you his coat."
+    }
+   },
+   {
+    "t": "word",
+    "a": "LILY",
+    "ask": "Put the photo in the middle. Say her name."
+   },
+   {
+    "t": "code",
+    "a": "308",
+    "ask": "Set the lock on the gate.",
+    "f": "_:__"
+   }
+  ]
+ }
+]

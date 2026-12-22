@@ -6,7 +6,7 @@ export const C = .25;                                   // grid cell in metres
 export const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const V = new THREE.Vector3();
 
-function grid(st, root) {
+export function grid(st, root) {
   const out = st.out, x0 = out ? (st.street ? -8 : -15) : -st.w / 2, x1 = -x0, z0 = out ? -24 : -st.d / 2, z1 = out ? 9 : st.d / 2, nx = Math.round((x1 - x0) / C), nz = Math.round((z1 - z0) / C);
   const solid = new Uint8Array(nx * nz), floor = new Float32Array(nx * nz), high = new Uint8Array(nx * nz), g = { x0, x1, z0, z1, nx, nz, solid, floor };
   g.roof = (x, z) => {                                 // height of the ceiling above a point
@@ -63,7 +63,7 @@ function grid(st, root) {
 }
 
 /* Finds places: two doors far apart, then hiding places, clue spots and the lock, all reachable. */
-function plan(st, g, seed, wants) {
+export function plan(st, g, seed, wants) {
   const r = rng(seed), used = [], far = (x, z, m) => used.every(u => Math.hypot(u.x - x, u.z - z) > m), wall = [];
   for (const c of g.free) {
     const [x, z] = g.at(c), i = c % g.nx, j = Math.floor(c / g.nx); let dir = null, m = 1e9;
@@ -88,10 +88,10 @@ export function doorMesh(name, open = 1) {
 }
 export function clueMesh() { const g = new G(); g.b(.3, .008, .4, 0, 0, 0, 'glow', 0, 24); for (let i = 0; i < 4; i++)g.b(.2, .012, .018, 0, .02 + (1.5 - i) * -.026, (i - 1.5) * .07, 'black', 0, 24); return fuse(g); }
 export function lockMesh() { const g = new G(); g.sub('console'); g.b(.5, .3, .04, 0, 1.55, 0, .25); g.b(.42, .22, .02, 0, 1.59, .03, 'redglow'); g.c(.03, .03, .4, 0, 1.2, 0, .2); return fuse(g); }
-function hideMesh(st) { const g = new G(); if (st.out) { for (const [x, z, s] of [[0, 0, 1.5], [.7, .3, 1.2], [-.7, .2, 1.25]]) g.sub('bush', x, z, x * 90, 0, s); } else g.sub('wardrobe'); return fuse(g); }
+export function hideMesh(st) { const g = new G(); if (st.out) { for (const [x, z, s] of [[0, 0, 1.5], [.7, .3, 1.2], [-.7, .2, 1.25]]) g.sub('bush', x, z, x * 90, 0, s); } else g.sub('wardrobe'); return fuse(g); }
 
 /* Rooms were drawn for one picture. To walk and hide in them, the smaller ones get wider and longer; wall props move along. */
-const roomy = l => l.replace(/^(\s*room\()([\d.]+),([\d.]+)/, (_, a, w, d) => a + (+w < 10 ? +w + 2 : w) + ',' + (+d < 10 ? +d + 2 : d));
+export const roomy = l => l.replace(/^(\s*room\()([\d.]+),([\d.]+)/, (_, a, w, d) => a + (+w < 10 ? +w + 2 : w) + ',' + (+d < 10 ? +d + 2 : d));
 export function makeZone(scene, seed, wants, doorNames, tier) {
   const { st, root } = build(roomy(scene.layout), scene.n); if (/^\s*attic/.test(scene.layout)) st.attic = 1;
   const g = grid(st, root), pl = plan(st, g, seed, wants), group = new THREE.Group(), z = { n: scene.n, name: scene.name, st, g, pl, group, out: !!st.out, rain: st.rain, paper: [1, 3, 5].map(i => parseInt(scene.paper.slice(i, i + 2), 16) / 255), lights: [], fronts: [] };
