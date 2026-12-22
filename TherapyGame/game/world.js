@@ -63,7 +63,7 @@ export function grid(st, root) {
 }
 
 /* Finds places: two doors far apart, then hiding places, clue spots and the lock, all reachable. */
-export function plan(st, g, seed, wants) {
+export function plan(st, g, seed, wants, fixed) {      // fixed: doors that are already in the walls
   const r = rng(seed), used = [], far = (x, z, m) => used.every(u => Math.hypot(u.x - x, u.z - z) > m), wall = [];
   for (const c of g.free) {
     const [x, z] = g.at(c), i = c % g.nx, j = Math.floor(c / g.nx); let dir = null, m = 1e9;
@@ -71,13 +71,13 @@ export function plan(st, g, seed, wants) {
     if (dir) { const e = Math.min(x - g.x0, g.x1 - x, z - g.z0, g.z1 - z) < .5; wall.push({ x, z, ry: Math.atan2(-dir[0], -dir[1]), dx: dir[0], dz: dir[1], e }); }
   }
   const all = wall.length ? wall : g.free.map(c => { const [x, z] = g.at(c); return { x, z, ry: 0, dx: 0, dz: -1 }; });
-  const edges = all.filter(w => w.e), pool = edges.length > 8 ? edges : all; const doors = []; let a = pool[Math.floor(r() * pool.length)];
-  const farthest = p => pool.reduce((m, w) => { const d = Math.hypot(w.x - p.x, w.z - p.z) * (.85 + r() * .3); return d > m[0] ? [d, w] : m; }, [-1, p])[1]; a = farthest(a); const b = farthest(a); doors.push(a, b); used.push(a, b);
+  const edges = all.filter(w => w.e), pool = edges.length > 8 ? edges : all; const doors = []; if (fixed) { doors.push(...fixed); used.push(...fixed); } let a = pool[Math.floor(r() * pool.length)];
+  const farthest = p => pool.reduce((m, w) => { const d = Math.hypot(w.x - p.x, w.z - p.z) * (.85 + r() * .3); return d > m[0] ? [d, w] : m; }, [-1, p])[1]; if (!fixed) { a = farthest(a); const b = farthest(a); doors.push(a, b); used.push(a, b); }
   const take = (list, m) => { for (let q = m; q > .3; q *= .75) { const l = list.filter(w => far(w.x, w.z, q)); if (l.length) { const w = l[Math.floor(r() * l.length)]; used.push(w); return w; } } return list[Math.floor(r() * list.length)]; };
   const out = { doors, hides: [], clues: [], lock: null, exit: null }; const n = g.free.length * C * C;
   if (wants.exit) out.exit = take(pool, 4);
-  if (wants.lock) out.lock = take(all, 3);
-  for (let i = 0; i < (n > 60 ? 3 : n > 18 ? 2 : 1); i++)out.hides.push(take(st.out ? g.free.map(c => { const [x, z] = g.at(c); return { x, z, ry: r() * 6 }; }) : all, 3));
+  if (wants.lock) out.lock = take(fixed ? pool : all, 3);
+  for (let i = 0; i < (n > 60 ? 3 : n > 18 ? 2 : 1); i++)out.hides.push(take(st.out ? g.free.map(c => { const [x, z] = g.at(c); return { x, z, ry: r() * 6 }; }) : fixed ? pool : all, 3));
   for (let i = 0; i < wants.clues; i++) { const w = take(g.free.map(c => { const [x, z] = g.at(c); return { x, z, ry: r() * 6 }; }), 3); out.clues.push(w); }
   return out;
 }

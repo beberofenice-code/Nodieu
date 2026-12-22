@@ -17,7 +17,6 @@ var x0 := 0.
 var z0 := 0.
 var out := false
 var lamps: Array[OmniLight3D] = []
-var fronts := []                       # free-standing doors, hidden while the camera is behind them
 var clues := []
 var shut: Node3D
 var opened: Node3D
@@ -45,13 +44,12 @@ func setup(file: String, names: Array, tier: float) -> void:
 	for r in h.raw:
 		var o := Pack.node(p.mesh(r), r.cast > 0); o.material_override = Pack.material(r.tx, false); add_child(o)
 	for s in h.signs: sign_board(s)
-	for i in 2:
-		if names.size() > i: put(door(names[i], true), h.doors[i], .2, true)
+	for i in names.size():
+		var q: Dictionary = h.doors[i]; var m := door(names[i], true, q.dx != 0 and names.size() > 1); add_child(m); m.position = Vector3(q.px, 0, q.pz); m.rotation.y = q.ry
+		if names[i] == "WAY OUT": opened = m; shut = door("LOCKED", false); add_child(shut); shut.transform = m.transform
 	for q in h.hides:
 		if names.size(): put(thing("bush" if out else "wardrobe"), q, .05)
 	if h.lock != null: put(thing("lock"), h.lock, .12)
-	if h.exit != null:
-		shut = door("LOCKED", false); opened = door("WAY OUT", true); put(shut, h.exit, .2, true); put(opened, h.exit, .2, true)
 	for q in h.clues:
 		var m := thing("clue"); add_child(m); m.position = Vector3(q.x, y(q.x, q.z) + .85, q.z); q.m = m; clues.append(q)
 	var amb: float = h.amb * (1. - .15 * tier)
@@ -64,9 +62,8 @@ func setup(file: String, names: Array, tier: float) -> void:
 		var q: Array = h.lights[i]; var L := OmniLight3D.new(); L.position = Vector3(q[0], q[1], q[2]); L.omni_attenuation = 1.25; L.omni_range = 16.; L.light_energy = q[3] * (9. if out else 2.9) * (1. - .15 * tier) / PI; L.set_meta("e", L.light_energy)
 		L.shadow_enabled = i == 0 and not out; L.shadow_normal_bias = 1.5; add_child(L); lamps.append(L)
 
-func put(m: Node3D, q: Dictionary, push: float, front := false) -> void:
+func put(m: Node3D, q: Dictionary, push: float) -> void:
 	add_child(m); m.position = Vector3(q.x + q.dx * push, y(q.x, q.z), q.z + q.dz * push); m.rotation.y = q.ry
-	if front: fronts.append([m, -q.dx, -q.dz])
 
 func label(t: String, w: float, hh: float, col: Color) -> Label3D:
 	var l := Label3D.new(); l.text = t.replace("/", "\n"); l.font = FELL; l.font_size = 72; l.outline_size = 0; l.modulate = col; l.alpha_cut = Label3D.ALPHA_CUT_DISCARD; l.double_sided = true; l.shaded = false; l.line_spacing = -12.
@@ -82,8 +79,16 @@ func sign_board(s: Dictionary) -> void:
 		var k := MeshInstance3D.new(); var qm := QuadMesh.new(); qm.size = Vector2(s.w, s.h); k.mesh = qm; var sm := StandardMaterial3D.new(); sm.albedo_color = Color.from_string(s.bg, Color.BLACK) * .7; sm.cull_mode = BaseMaterial3D.CULL_DISABLED; k.material_override = sm; n.add_child(k)
 	var l := label(s.t, s.w, s.h, fg if s.gl > 0 else fg * Color(.72, .72, .72)); l.position.z = .015; n.add_child(l)
 
-func door(t: String, ok: bool) -> Node3D:
-	var n := thing("door" if ok else "shut"); var l := label(t, 1.3, .26, Color(.95, .93, .88) if ok else Color(.9, .2, .15)); l.position = Vector3(0, 2.38, .1); n.add_child(l); return n
+func plate(t: String, w: float, hh: float, ok: bool) -> Node3D: # a dark board with bright letters, long names on two lines
+	var n := Node3D.new(); var k := MeshInstance3D.new(); var bm := BoxMesh.new(); bm.size = Vector3(w, hh, .04); k.mesh = bm; var sm := StandardMaterial3D.new(); sm.albedo_color = Color(.01, .01, .012); k.material_override = sm; n.add_child(k)
+	if t.length() > 13 and t.contains(" "):
+		var best := -1
+		for i in t.length(): if t[i] == " " and (best < 0 or absi(i * 2 - t.length()) < absi(best * 2 - t.length())): best = i
+		t = t.left(best) + "/" + t.substr(best + 1)
+	for f in 2: var l := label(t, w, hh, Color.WHITE if ok else Color(1, .12, .08)); l.double_sided = false; l.position.z = .03 if f == 0 else -.03; l.rotation.y = PI * f; n.add_child(l)
+	return n
+func door(t: String, ok: bool, hang := false) -> Node3D: # hang: the sign sticks out into the hallway, so it can be read from far away
+	var n := thing("door" if ok else "shut"); var l := plate(t, 1.15 if hang else 1.5, .4, ok); l.position = Vector3(0, 2.46, .72) if hang else Vector3(0, 2.46, .1); l.rotation.y = PI / 2. if hang else 0.; n.add_child(l); return n
 
 func cell(x: float, z: float) -> int:
 	var i := floori((x - x0) / C); var j := floori((z - z0) / C)

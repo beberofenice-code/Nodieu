@@ -28,66 +28,63 @@ var still := 0.
 var hits := {}
 var wrongs := {}
 var sp := 0.
-var leave := 0
+var leave := -1
 var last = null
 
 func _init(level := 1, rooms := 1, big := false) -> void:
 	l = level / 100.; k = rooms; boss = big; stay = randf_range(10, 18)
 
-func dir(a: int, b: int) -> int:
-	var g := posmod(b - a, k)
-	return 0 if g == 0 else (1 if g <= k / 2. else -1)
-func gap(a: int, b: int) -> int:
-	var g := posmod(b - a, k)
-	return mini(g, k - g)
-func move(to: int, way_dir: int) -> void:
-	z = to; d = 0 if way_dir > 0 else 1; q += 1; way.clear(); goal = null; leave = 0; stay = randf_range(9, 17) * (1. + l); lost = 0.
+## The building: 0 is the hallway, 1 to k are the rooms, and every room has one door to the hallway. OUTSIDE is the street, where it cannot go.
+const OUTSIDE := 99
+func gap(a: int, b: int) -> int: return 0 if a == b else (1 if a == 0 or b == 0 else 2)
+func next(a: int, b: int) -> int: return a if a == b else (0 if a > 0 else b)
+func door_to(to: int) -> int: return 0 if z > 0 else to - 1 # which door of this room leads there
+func move(to: int) -> void:
+	d = 0 if to > 0 else (z - 1 if z > 0 else k); z = to; q += 1; way.clear(); goal = null; leave = -1; stay = randf_range(9, 17) * (1. + l); lost = 0.
+func other(than: int) -> int: # a room, but not this one
+	var c := range(1, k + 1).filter(func(i): return i != than)
+	return c[randi() % c.size()]
 
 func to_net() -> Array: return [z, p.x, p.y, r, md, q, d, prey, count]
 
 ## ps: all players still in the level, as dictionaries. zone: the loaded room if this phone stands in the creeper's room.
 func step(dt: float, ps: Array, zone, any_clue: bool, solved: bool) -> void:
-	age += dt
+	ps = ps.filter(func(a): return a.zi != OUTSIDE)
 	var up := ps.filter(func(a): return not a.down and not a.out)
 	if up.is_empty() and md != EAT: return
+	age += dt
 	for a in ps:
 		if not wrongs.has(a.id): wrongs[a.id] = a.wr
 		if a.wr != wrongs[a.id]:
 			wrongs[a.id] = a.wr
 			if not a.down:
 				tg = a.id; lost = 0.; md = HUNT; q += 1
-				if z != a.zi: move(a.zi, 1 if randf() < .5 else -1)
+				if z != a.zi: move(a.zi)
 	if z < 0:
 		if age > (7. if boss else 26. - l * 14.) or (any_clue and age > 5.):
 			md = ROAM
-			var far := 0; var fd := -1
-			for i in k:
-				var m := 99
-				for a in up: m = mini(m, gap(a.zi, i))
-				if m > fd: fd = m; far = i
-			move(far, 1); t = randf_range(3, 7)
+			move(other(up[0].zi)); t = randf_range(3, 7)
 		return
 	if md == EAT:
 		still -= dt
 		if still <= 0.:
 			var home := 0
 			for a in ps: if a.id == prey: home = a.zi
-			md = ROAM; tg = 0; move((home + ceili(k / 2.)) % k, 1); t = randf_range(9, 14)
+			md = ROAM; tg = 0; move(other(home)); t = randf_range(9, 14)
 		return
 	if zone == null: # nobody is with it: it walks from room to room toward the players
 		t -= dt
 		if t > 0.: return
 		var a = up[0]
 		for b in up: if gap(z, b.zi) < gap(z, a.zi): a = b
-		var way_dir := dir(z, a.zi)
-		if way_dir:
-			move(posmod(z + way_dir, k), way_dir)
+		if z != a.zi:
+			move(next(z, a.zi))
 			if md != HUNT: md = ROAM
 		t = randf_range(6, 12) * (1.1 - l * .5) * (.6 if solved else 1.)
 		return
 	if d >= 0:
 		var e: Dictionary = zone.h.doors[d]
-		p = Vector2(e.x, e.z); r = atan2(-e.dx, -e.dz); d = -1; way.clear(); still = .9
+		p = Vector2(e.x, e.z); r = atan2(-e.dx, -e.dz); d = -1; way.clear(); still = .9 if md == HUNT else 2.2 # time to hide: there is only one door
 	for a in ps:
 		if not hits.has(a.id): hits[a.id] = a.ht
 		if a.ht != hits[a.id]:
@@ -115,8 +112,8 @@ func step(dt: float, ps: Array, zone, any_clue: bool, solved: bool) -> void:
 		if a.zi != z:
 			if gap(z, a.zi) > 1: md = ROAM
 			else:
-				var way_dir := dir(z, a.zi); var e: Dictionary = zone.h.doors[1 if way_dir > 0 else 0]; to = Vector2(e.x, e.z)
-				if to.distance_to(p) < .55: move(a.zi, way_dir); t = randf_range(1, 2); return
+				var e: Dictionary = zone.h.doors[door_to(a.zi)]; to = Vector2(e.x, e.z)
+				if to.distance_to(p) < .55: move(a.zi); t = randf_range(1, 2); return
 		else:
 			var far: float = a.p.distance_to(p)
 			if sees(a, zone): lost = 0.; knows = true; last = a.p
@@ -139,12 +136,12 @@ func step(dt: float, ps: Array, zone, any_clue: bool, solved: bool) -> void:
 			want *= 1.25; lost += dt
 			if lost > 7.: md = ROAM; stay = 0.; lost = 0.
 		if goal == null or p.distance_to(goal) < .6:
-			if leave:
-				var way_dir := leave; move(posmod(z + way_dir, k), way_dir); t = randf_range(5, 10); return
+			if leave >= 0:
+				move(leave); t = randf_range(5, 10); return
 			if stay <= 0. and md == ROAM:
 				var o := up.filter(func(a): return a.zi != z)
-				leave = dir(z, o[0].zi) if o.size() else (1 if randf() < .5 else -1)
-				var e: Dictionary = zone.h.doors[1 if leave > 0 else 0]; goal = Vector2(e.x, e.z)
+				leave = 0 if z > 0 else (o[0].zi if o.size() and randf() < .5 + l * .5 else other(0))
+				var e: Dictionary = zone.h.doors[door_to(leave)]; goal = Vector2(e.x, e.z)
 			else: # later levels: it walks closer to where somebody is
 				var near = null
 				for a in here: if not a.hid and near == null: near = a
@@ -155,7 +152,7 @@ func step(dt: float, ps: Array, zone, any_clue: bool, solved: bool) -> void:
 				if randf() < .35: still = randf_range(.6, 1.8)
 			way.clear()
 		to = goal
-	else: leave = 0
+	else: leave = -1
 	way_t -= dt
 	if way.is_empty() or way_t <= 0.: way = zone.next_step(p, to); wi = 0; way_t = .3
 	while wi < way.size() and way[wi].distance_to(p) < .18: wi += 1

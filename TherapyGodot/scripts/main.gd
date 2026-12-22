@@ -178,13 +178,18 @@ func load_zone(file: String, names: Array) -> void:
 	if zone: remove_child(zone); zone.queue_free()
 	zone = Zone.new(); add_child(zone); zone.setup(file, names, lv / 100. if names.size() else 0.)
 	ink.set_shader_parameter("paper", Vector3(zone.h.paper[0], zone.h.paper[1], zone.h.paper[2])); ink.set_shader_parameter("fog", zone.h.fog); ink.set_shader_parameter("is_out", zone.h.out); ink.set_shader_parameter("rain", zone.h.rain)
-func enter(i: int, door: int) -> void: # door: 0 or 1, or 2 for the way out
-	var k := rooms(); clear_parts(); load_zone("%d_%d.bin" % [lv, i], [L.rooms[(i - 1 + k) % k], L.rooms[(i + 1) % k]]); me.zi = i
+func area() -> int: return (lv - 1) / 5
+func enter(z: int, door := 0) -> void: # z: 0 the hallway, 1 and up the rooms, OUTSIDE the street in front of the building
+	clear_parts(); me.zi = z
+	if z == Mind.OUTSIDE: load_zone("yard%d.bin" % area(), ["ENTRANCE"]); ui.w.where.text = zone.h.name.capitalize()
+	elif z == 0: load_zone("hall%d_%d.bin" % [area(), rooms()], L.rooms + ["WAY OUT"]); ui.w.where.text = "Hallway"
+	else: load_zone("%d_%d.bin" % [lv, z - 1], ["HALLWAY"]); ui.w.where.text = L.rooms[z - 1]
 	var j := 0
-	for c in L.at.size(): if int(L.at[c]) == i and j < zone.clues.size(): zone.clues[j].k = c; j += 1
-	var at: Dictionary = zone.h.exit if door == 2 else zone.h.doors[door]; var out := Vector2(at.dx, at.dz); me.p = Vector2(at.x, at.z); var s := .25
-	while s < 1.7 and zone.open(at.x - out.x * s, at.z - out.y * s): me.p = Vector2(at.x, at.z) - out * s; s += .25
-	me.y = zone.y(me.p.x, me.p.y); me.ry = atan2(-out.x, -out.y); yaw = clearest(me.ry + PI); pitch = -.12; dist = .6; glimpse = 0.; cr.way.clear(); cr_node.hide(); ui.w.where.text = L.rooms[i]
+	for c in L.at.size(): if int(L.at[c]) == z - 1 and j < zone.clues.size(): zone.clues[j].k = c; j += 1
+	var at: Dictionary = zone.h.doors[door]; var out := Vector2(at.dx, at.dz); me.p = Vector2(at.x, at.z); var s := .25
+	while s < (3. if zone.out else 1.7) and zone.open(at.x - out.x * s, at.z - out.y * s): me.p = Vector2(at.x, at.z) - out * s; s += .25
+	if zone.h.start: me.p = zone.at(zone.near(zone.h.start.x, zone.h.start.z)); out = -out
+	me.y = zone.y(me.p.x, me.p.y); me.ry = atan2(-out.x, -out.y); yaw = clearest(me.ry + PI); pitch = -.12; dist = .6; glimpse = 0.; cr.way.clear(); cr_node.hide()
 func clearest(a: float) -> float: # looks into the room, with space for the camera behind the player
 	var best := a; var bd := 0.
 	for o in [0., .5, -.5, 1., -1., 1.5, -1.5, 2.2, -2.2]:
@@ -197,24 +202,24 @@ func begin(n: int, run := -1) -> void:
 	if not net.host() and run < 0: say("The host chooses the level."); return
 	close_sheet(); lv = clampi(n, 1, 100); L = levels[lv - 1]; rn = run if run >= 0 else randi() % 1000000 + 1; cl = 0; sv = 0; lives = 3; tries = 0; ended = false; waiting = false; paused = false; blood = 0.; dark = 1.2; calm = 25.; last_z = -2; last_catch = 0; scare = 0.; run_on = false; cool = 0.; say_t = 0.
 	for k in ["hid", "down", "out", "busy"]: me[k] = false
-	me.rv = [0, 0]; me.light = true; wind = Actor.CAST[me.ch].stamina; cr = Mind.new(lv, rooms(), big()); mode = "play"; enter(0, 2); moving = true
+	me.rv = [0, 0]; me.light = true; wind = Actor.CAST[me.ch].stamina; cr = Mind.new(lv, rooms(), big()); mode = "play"; enter(Mind.OUTSIDE); moving = true
 	ui.w.t_n.text = "Level %d" % lv; ui.w.t_title.text = L.title; ui.w.t_goal.text = L.goal; ui.w.t_note.text = "%d rooms. %d %s.%s" % [rooms(), L.clues.size(), "clue" if L.clues.size() == 1 else "clues", " It is already awake." if big() else ""]; ui.w.hud.hide(); ui.show_only("title")
 	var r := rn; await get_tree().create_timer(5.2).timeout
 	if rn == r: go()
 func go() -> void:
 	if mode != "play" or not moving or not ui.screens.title.visible: return
 	moving = false; ui.show_only(""); ui.w.hud.show(); hud()
-	if lv == 1: say("Find the clues, open the lock, then come back here to get out.", 7)
+	if lv == 1: say("Walk to the front door and go in. Every room has its own door in the hallway.", 7)
 func hud() -> void:
 	var n: int = L.clues.size(); var got := 0
 	for i in n: got += cl >> i & 1
-	ui.w.goal.text = "The way out is open: %s" % L.rooms[0] if sv else ("Clues %d of %d" % [got, n] if got < n else "Open the lock: %s" % L.rooms[rooms() - 1]); ui.w.lives.text = "" if net.on() else "Lives %d" % lives
-func pass_door(i: int) -> void:
+	ui.w.goal.text = "The front door is open. Get out." if sv else "Go in through the front door" if me.zi == Mind.OUTSIDE else ("Clues %d of %d" % [got, n] if got < n else "Open the lock: %s" % L.rooms[rooms() - 1]); ui.w.lives.text = "" if net.on() else "Lives %d" % lives
+func pass_door(to: int) -> void:
 	if moving: return
 	moving = true; snd.play("door"); let_go(); var r := rn; var tw := create_tween(); tw.tween_property(ui.w.fade, "modulate:a", 1., .2); await tw.finished
-	if mode == "play" and rn == r: enter(posmod(me.zi + (1 if i else -1), rooms()), 0 if i else 1); moving = false
+	if mode == "play" and rn == r: enter(to, 0 if to > 0 else (me.zi - 1 if me.zi != Mind.OUTSIDE else rooms())); hud(); moving = false
 	create_tween().tween_property(ui.w.fade, "modulate:a", 0., .25)
-func opened() -> void: sv = 1; close_sheet(); hud(); say("The lock is open. Go back to: %s" % L.rooms[0], 6); snd.play("good"); cr.t = minf(cr.t, 2.)
+func opened() -> void: sv = 1; close_sheet(); hud(); say("The lock is open. Go back to the hallway and out through the front door.", 6); snd.play("good"); cr.t = minf(cr.t, 2.)
 func solved() -> void: tries = 0; opened(); me.wr += 1
 func complete() -> void:
 	ended = true; mode = "end"; close_sheet()
@@ -250,7 +255,7 @@ func caught() -> void:
 	lives -= 1; hud(); var r := rn; await get_tree().create_timer(1.7).timeout
 	if mode != "play" or rn != r: return
 	if lives <= 0: failed()
-	else: me.down = false; dark = 1.2; enter(0, 2); say("You wake up at the start. %s" % ("One life left." if lives == 1 else "%d lives left." % lives), 5)
+	else: me.down = false; dark = 1.2; enter(0, rooms()); say("You wake up at the front door. %s" % ("One life left." if lives == 1 else "%d lives left." % lives), 5)
 func strike() -> void:
 	if cool > 0. or me.hid or me.down or me.busy or mode != "play" or moving: return
 	strike_t = 1.; cool = Actor.CAST[me.ch].strike; snd.play("strike")
@@ -270,16 +275,21 @@ func options() -> Dictionary:
 	var near := func(q, r: float) -> bool: return q != null and Vector2(q.x, q.z).distance_to(me.p) < r
 	for a in team(): if a.down and a.zi == me.zi and a.p.distance_to(me.p) < 1.6: return {"t": "Hold: help %s" % Actor.CAST[a.ch].name, "hold": Actor.CAST[me.ch].fix, "f": func(): me.rv = [a.id, randi() % 100000]; snd.play("good")}
 	for c in zone.clues: if not cl >> c.k & 1 and near.call(c, 1.35): return {"t": "Read", "f": func(): read(c.k)}
-	if not sv and near.call(zone.h.lock, 1.5): return {"t": "Open the lock", "f": open_sheet}
-	if near.call(zone.h.exit, 1.3): return {"t": "Get out", "f": func(): me.out = true; snd.play("door"); say("You are out. Wait for the others.", 60)} if sv else {}
+	if not sv and near.call(zone.h.lock, 1.3): return {"t": "Open the lock", "f": open_sheet}
 	var best := {}; var bd := 1.35
-	for i in 2:
+	for i in zone.h.doors.size():
 		var q: Dictionary = zone.h.doors[i]; var d: float = Vector2(q.x, q.z).distance_to(me.p)
-		if d < bd: bd = d; best = {"t": "Go to: %s" % L.rooms[posmod(me.zi + (1 if i else -1), rooms())], "f": pass_door.bind(i)}
+		if d < bd: bd = d; best = through(i)
 	for q in zone.h.hides:
 		var at := Vector2(q.x, q.z); var d: float = at.distance_to(me.p)
 		if d < bd: bd = d; best = {"t": "Hide", "f": func(): me.hid = true; me.p = at; snd.play("door", .4); say("You are in the bushes. Stay still." if zone.out else "You are in the wardrobe. Hold your breath.", 2.5)}
 	return best
+func through(i: int) -> Dictionary: # what a door does
+	if me.zi == Mind.OUTSIDE: return {"t": "Go in", "f": pass_door.bind(0)}
+	if me.zi > 0: return {"t": "Back to the hallway", "f": pass_door.bind(0)}
+	if i < rooms(): return {"t": "Open: %s" % L.rooms[i], "f": pass_door.bind(i + 1)}
+	if sv: return {"t": "Get out", "f": func(): me.out = true; snd.play("door"); say("You are out. Wait for the others.", 60)}
+	return {"t": "It is locked", "f": func(): snd.play("knock", .6); say("The front door is locked. Find the clues and open the lock in: %s" % L.rooms[rooms() - 1], 5)}
 func read(k: int) -> void:
 	cl |= 1 << k; hud(); snd.play("paper"); say(L.clues[k], 7)
 	if calm <= 0. and randf() < .22 + lv / 400.:
@@ -364,8 +374,7 @@ func _process(raw: float) -> void:
 	hero.position = Vector3(me.p.x, me.y, me.p.y); hero.rotation.y = me.ry; hero.pose(dt, me.sp, {"light": me.light and mode == "play", "strike": strike_t, "down": me.down, "busy": me.busy}); hero.visible = mode == "menu" or (not me.hid and not me.out and dist > .5 and scare <= 0.)
 	draw_mates(dt); beam(spot, me.p, me.y, me.ry, yaw + PI, pitch, mode == "play" and me.light and not me.hid and not me.out and not me.down)
 	if mode == "play":
-		for f in zone.fronts: f[0].visible = (cam.position.x - f[0].position.x) * f[1] + (cam.position.z - f[0].position.z) * f[2] > .02
-		if zone.shut: zone.shut.visible = zone.shut.visible and not sv; zone.opened.visible = zone.opened.visible and sv > 0
+		if zone.shut: zone.shut.visible = not sv; zone.opened.visible = sv > 0
 		for c in zone.clues: c.m.visible = not cl >> c.k & 1; c.m.position.y = zone.y(c.x, c.z) + .85 + sin(time * 2. + c.k) * .06; c.m.rotation.y = time * 1.2
 	for i in range(parts.size() - 1, -1, -1):
 		var q: Dictionary = parts[i]; q.t -= dt; var m: MeshInstance3D = q.m
@@ -418,7 +427,7 @@ func hunt(dt: float, all: Array) -> void:
 	var near: bool = cr.z == me.zi and cr.d < 0 and not moving; var d: float = cr_at.distance_to(me.p) if near else 99.; cr_node.visible = near and scare <= 0.
 	if near: cr_node.position = Vector3(cr_at.x, zone.y(cr_at.x, cr_at.y), cr_at.y); cr_node.rotation.y = cr_turn; cr_node.scale = Vector3.ONE * minf(1., (zone.roof(cr_at.x, cr_at.y) - .1) / 2.5); cr_node.creep(dt, cr_sp, cr.md)
 	if last_z != cr.z:
-		if cr.z == me.zi and not moving: snd.play("door", .8); snd.play("knock", .5); flick = 1.2
+		if cr.z == me.zi and not moving: snd.play("door", .8); snd.play("knock", .5); flick = 1.2; if cr.md != Mind.HUNT: say("The door opens. Hide.", 2.5)
 		last_z = cr.z
 	var pan := sin(yaw + PI - atan2(cr_at.x - me.p.x, cr_at.y - me.p.y)) if near else 0.; var close := clampf(1. - d / 14., 0., 1.); step_s -= dt * maxf(.5, cr_sp); breath -= dt
 	if near and step_s <= 0.: step_s = 1.25; snd.play("heavy", close, pan)
