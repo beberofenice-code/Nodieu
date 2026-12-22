@@ -282,6 +282,37 @@ final class HomeViews {
     }
 
     // ------------------------------------------------------------------
+    // Transcriber entry (the side screen also opens with a swipe left)
+    // ------------------------------------------------------------------
+
+    static View transcriberCard(Activity a, final Runnable onOpen) {
+        LinearLayout card = horizontal(a);
+        card.setPadding(dp(a, 14), dp(a, 14), dp(a, 12), dp(a, 14));
+        card.setBackground(glass(a, 0xFFF472B6, 22));
+        card.setContentDescription("Transcriber: get the script of a YouTube video");
+        card.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { onOpen.run(); }
+        });
+        TextView icon = text(a, "\uD83C\uDF99\uFE0F", 22, TEXT, false);
+        icon.setGravity(Gravity.CENTER);
+        GradientDrawable ib = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFFDB2777, 0xFFF472B6});
+        ib.setCornerRadius(dp(a, 14));
+        icon.setBackground(ib);
+        card.addView(icon, new LinearLayout.LayoutParams(dp(a, 46), dp(a, 46)));
+        LinearLayout words = vertical(a);
+        words.addView(text(a, "Transcriber", 15, TEXT, true));
+        words.addView(text(a, "Paste a YouTube link, get its script", 12.5f, MUTED, false));
+        LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        wp.leftMargin = dp(a, 14);
+        card.addView(words, wp);
+        card.addView(text(a, "Swipe \u2039", 12, LAVENDER, true));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(a, 12);
+        card.setLayoutParams(lp);
+        return card;
+    }
+
+    // ------------------------------------------------------------------
     // Section title
     // ------------------------------------------------------------------
 

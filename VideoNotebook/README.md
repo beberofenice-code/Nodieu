@@ -6,6 +6,7 @@ A black home screen with premium violet folder cards, and a dark poster-style li
 
 ## Features
 ## New in 2.0
+- **Transcriber** (swipe left on home, or tap the Transcriber card): paste a YouTube link, or in the YouTube app tap **Share → Nodieu**, and get the video's script from its captions. Pick the caption language, have YouTube translate it to Tagalog or English, show timestamps, then Copy, Share, save as `.txt` / `.srt`, or **Save to Studio** as a video's script or dub lines. Recent links are kept. Needs internet; works when the video has captions (including automatic ones).
 - **Production board**: every video moves through *Script → Translate → Record dub → Edit → Thumbnail → Ready → Posted*. Open it from the board button in a folder, the home **Production** card, or ⋮ → Production board. Tap → to move a video on; long-press to pick any stage. Videos from before 2.0 start as *Ready*; new ones start at *Script*.
 - **Studio** (Studio button in a video's quick panel or details): stage, original script and your dub/translation (word count and reading time), publishing kit (episode, YouTube title/description/tags with character counters, Facebook caption, Copy buttons, *Fill from folder template*), thumbnail frame picker (use as poster or save as an image) and growth numbers.
 - **Calendar** (calendar button on home): month view with planned and posted dots; tap a day to see it, plan a video on it, long-press to move it. **Auto-schedule** a folder on the weekdays you post. A week strip on the home screen shows this week.

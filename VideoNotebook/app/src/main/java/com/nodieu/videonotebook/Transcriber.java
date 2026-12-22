@@ -1,0 +1,814 @@
+package com.nodieu.videonotebook;
+
+import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.DialogInterface;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.Html;
+import android.text.TextUtils;
+import android.text.format.DateFormat;
+import android.util.Xml;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.xmlpull.v1.XmlPullParser;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.StringReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * The Transcriber side screen (swipe left from home): paste or share a YouTube link and get the
+ * video's script from its captions, optionally translated by YouTube to Tagalog or English.
+ */
+final class Transcriber {
+
+    private static final String UA = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36";
+    private static final Pattern ID = Pattern.compile("(?:v=|youtu\\.be/|shorts/|live/|embed/|/v/)([A-Za-z0-9_-]{11})");
+
+    /** One caption track of a video. */
+    static class Track {
+        String name, lang, url;
+        boolean auto, translatable;
+    }
+
+    /** One caption line. */
+    static class Line {
+        double start, dur;
+        String text;
+    }
+
+    private final MainActivity act;
+    private final App app;
+    private final FrameLayout root;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private FrameLayout panel;
+    private LinearLayout body;
+    private Page ui;
+
+    // Current state
+    private EditText linkField;
+    private TextView status;
+    private ProgressBar spinner;
+    private LinearLayout resultBox;
+    private String videoId, videoTitle = "", channel = "";
+    private List<Track> tracks = new ArrayList<Track>();
+    private int trackIndex;
+    private String translateTo = "";   // "" = original, "fil", "en"
+    private List<Line> lines = new ArrayList<Line>();
+    private boolean timestamps;
+    private int busy;                   // increases with each request so old answers are ignored
+
+    Transcriber(MainActivity act, FrameLayout root) {
+        this.act = act;
+        this.app = act;
+        this.root = root;
+    }
+
+    boolean isOpen() { return panel != null; }
+
+    // ------------------------------------------------------------------
+    // Side screen
+    // ------------------------------------------------------------------
+
+    void open(String link) {
+        if (panel == null) build();
+        if (link != null && !link.trim().isEmpty()) {
+            linkField.setText(link.trim());
+            fetch();
+        } else if (linkField.getText().length() == 0) {
+            String clip = clipboardLink();
+            if (clip != null) {
+                linkField.setText(clip);
+                status.setText("Link pasted from your clipboard. Tap Get transcript.");
+            }
+        }
+    }
+
+    private void build() {
+        ui = new PageLike(act).page;
+        panel = new FrameLayout(act);
+        panel.setElevation(15);
+        panel.setClickable(true);
+        panel.setBackground(SphereMenu.homeBackground(act));
+
+        LinearLayout col = new LinearLayout(act);
+        col.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout bar = ui.row();
+        bar.setBackgroundColor((SphereMenu.homeTop(act) & 0x00FFFFFF) | 0xF2000000);
+        bar.setPadding(dp(4), 0, dp(10), 0);
+        ImageView back = ui.icon(R.drawable.ic_back, "Back to home");
+        back.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { close(); }
+        });
+        bar.addView(back, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        LinearLayout titles = new LinearLayout(act);
+        titles.setOrientation(LinearLayout.VERTICAL);
+        titles.addView(ui.text("Transcriber", 19, Page.TEXT, true));
+        titles.addView(ui.text("Get the script of a YouTube video", 12, Page.LAVENDER, false));
+        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        tp.leftMargin = dp(4);
+        bar.addView(titles, tp);
+        // Page dots: home ○ ● transcriber
+        bar.addView(pageDots());
+        col.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(60)));
+
+        ScrollView sv = new ScrollView(act);
+        sv.setFillViewport(true);
+        body = new LinearLayout(act);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setPadding(dp(16), dp(14), dp(16), dp(60));
+        sv.addView(body);
+        col.addView(sv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        panel.addView(col);
+
+        buildBody();
+        root.addView(panel, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        panel.setTranslationX(root.getWidth() > 0 ? root.getWidth() : dp(400));
+        panel.animate().translationX(0).setDuration(260).setInterpolator(new android.view.animation.DecelerateInterpolator(1.5f)).start();
+    }
+
+    void close() {
+        final FrameLayout p = panel;
+        if (p == null) return;
+        panel = null;
+        hideKeyboard(p);
+        p.animate().translationX(p.getWidth()).setDuration(220).withEndAction(new Runnable() {
+            @Override public void run() { root.removeView(p); }
+        }).start();
+    }
+
+    private View pageDots() {
+        LinearLayout dots = ui.row();
+        for (int i = 0; i < 2; i++) {
+            View d = new View(act);
+            GradientDrawable g = new GradientDrawable();
+            g.setCornerRadius(dp(4));
+            g.setColor(i == 1 ? 0xFFFFFFFF : 0x55FFFFFF);
+            d.setBackground(g);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(i == 1 ? 18 : 7), dp(7));
+            lp.leftMargin = dp(4);
+            dots.addView(d, lp);
+        }
+        return dots;
+    }
+
+    // ------------------------------------------------------------------
+    // Content
+    // ------------------------------------------------------------------
+
+    private void buildBody() {
+        body.removeAllViews();
+
+        LinearLayout card = ui.card(body);
+        card.addView(ui.text("Video link", 14, Page.TEXT, true));
+        TextView hint = ui.text("Paste a YouTube link, or in the YouTube app tap Share \u2192 Nodieu.", 12.5f, Page.MUTED, false);
+        hint.setPadding(0, dp(2), 0, dp(10));
+        card.addView(hint);
+        linkField = ui.field("https://youtu.be/\u2026", "", false, 1);
+        linkField.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_URI);
+        linkField.setImeOptions(EditorInfo.IME_ACTION_GO);
+        linkField.setOnEditorActionListener(new TextView.OnEditorActionListener() {
+            @Override public boolean onEditorAction(TextView v, int id, android.view.KeyEvent e) { fetch(); return true; }
+        });
+        card.addView(linkField);
+        LinearLayout btns = ui.row();
+        btns.setPadding(0, dp(10), 0, 0);
+        btns.addView(ui.button("Paste", false, new Runnable() {
+            @Override public void run() {
+                String c = clipboardText();
+                if (c == null || c.isEmpty()) { ui.toast("Your clipboard is empty"); return; }
+                linkField.setText(c.trim());
+                fetch();
+            }
+        }), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        gp.leftMargin = dp(10);
+        btns.addView(ui.button("Get transcript", true, new Runnable() {
+            @Override public void run() { fetch(); }
+        }), gp);
+        card.addView(btns);
+
+        LinearLayout st = ui.row();
+        st.setPadding(dp(2), dp(4), 0, dp(4));
+        spinner = new ProgressBar(act);
+        spinner.setVisibility(View.GONE);
+        st.addView(spinner, new LinearLayout.LayoutParams(dp(20), dp(20)));
+        status = ui.text("", 13, Page.LAVENDER, false);
+        status.setPadding(dp(8), 0, 0, 0);
+        st.addView(status);
+        body.addView(st);
+
+        resultBox = new LinearLayout(act);
+        resultBox.setOrientation(LinearLayout.VERTICAL);
+        body.addView(resultBox);
+
+        buildHistory();
+    }
+
+    // ------------------------------------------------------------------
+    // Fetching
+    // ------------------------------------------------------------------
+
+    static String videoIdOf(String link) {
+        if (link == null) return null;
+        String s = link.trim();
+        if (s.matches("[A-Za-z0-9_-]{11}")) return s;
+        Matcher m = ID.matcher(s);
+        return m.find() ? m.group(1) : null;
+    }
+
+    private void fetch() {
+        hideKeyboard(linkField);
+        String link = linkField.getText().toString();
+        final String id = videoIdOf(link);
+        if (id == null) {
+            if (link.toLowerCase(Locale.US).contains("facebook.com") || link.toLowerCase(Locale.US).contains("fb.watch")
+                    || link.toLowerCase(Locale.US).contains("tiktok.com")) {
+                setStatus(false, "Facebook and TikTok don\u2019t share their captions, so only YouTube links work for now.");
+            } else {
+                setStatus(false, link.trim().isEmpty() ? "Paste a YouTube link first." : "That doesn\u2019t look like a YouTube link.");
+            }
+            return;
+        }
+        videoId = id;
+        translateTo = "";
+        trackIndex = 0;
+        resultBox.removeAllViews();
+        setStatus(true, "Finding captions\u2026");
+        final int req = ++busy;
+        new Thread(new Runnable() {
+            @Override public void run() {
+                try {
+                    final String[] info = new String[2];
+                    final List<Track> found = loadTracks(id, info);
+                    if (found.isEmpty()) throw new Exception("This video has no captions (not even automatic ones), so there is no script to get.");
+                    // Prefer captions written by people over automatic ones.
+                    int pick = 0;
+                    for (int i = 0; i < found.size(); i++) if (!found.get(i).auto) { pick = i; break; }
+                    final List<Line> got = loadLines(found.get(pick), "");
+                    final int chosen = pick;
+                    main.post(new Runnable() {
+                        @Override public void run() {
+                            if (req != busy) return;
+                            tracks = found;
+                            trackIndex = chosen;
+                            videoTitle = info[0] == null ? "YouTube video" : info[0];
+                            channel = info[1] == null ? "" : info[1];
+                            lines = got;
+                            setStatus(false, "");
+                            showResult();
+                            saveHistory();
+                        }
+                    });
+                } catch (final Exception e) {
+                    main.post(new Runnable() {
+                        @Override public void run() {
+                            if (req != busy) return;
+                            setStatus(false, friendly(e));
+                        }
+                    });
+                }
+            }
+        }).start();
+    }
+
+    /** Reloads the text for another caption language or translation. */
+    private void reload() {
+        if (tracks.isEmpty()) return;
+        final Track t = tracks.get(trackIndex);
+        final String tl = translateTo;
+        setStatus(true, tl.isEmpty() ? "Loading " + t.name + "\u2026" : "Translating\u2026");
+        final int req = ++busy;
+        new Thread(new Runnable() {
+            @Override public void run() {
+                try {
+                    final List<Line> got = loadLines(t, tl);
+                    main.post(new Runnable() {
+                        @Override public void run() {
+                            if (req != busy) return;
+                            lines = got;
+                            setStatus(false, "");
+                            showResult();
+                            saveHistory();
+                        }
+                    });
+                } catch (final Exception e) {
+                    main.post(new Runnable() {
+                        @Override public void run() { if (req == busy) setStatus(false, friendly(e)); }
+                    });
+                }
+            }
+        }).start();
+    }
+
+    private static String friendly(Exception e) {
+        String m = e.getMessage();
+        if (e instanceof java.net.UnknownHostException) return "No internet connection. Check your Wi-Fi or data and try again.";
+        if (e instanceof java.net.SocketTimeoutException) return "YouTube took too long to answer. Try again.";
+        return m == null || m.isEmpty() ? "Couldn\u2019t get the transcript. Try again." : m;
+    }
+
+    /** Finds the caption tracks of a video. info gets {title, channel}. */
+    static List<Track> loadTracks(String id, String[] info) throws Exception {
+        String page = get("https://www.youtube.com/watch?v=" + id + "&hl=en");
+        List<Track> out = new ArrayList<Track>();
+        JSONObject player = null;
+
+        // 1) Ask YouTube's own app API (the most reliable way to get caption links).
+        Matcher k = Pattern.compile("\"INNERTUBE_API_KEY\":\\s*\"([^\"]+)\"").matcher(page);
+        if (k.find()) {
+            try {
+                JSONObject body = new JSONObject();
+                JSONObject client = new JSONObject();
+                client.put("clientName", "ANDROID");
+                client.put("clientVersion", "20.10.38");
+                client.put("hl", "en");
+                body.put("context", new JSONObject().put("client", client));
+                body.put("videoId", id);
+                player = new JSONObject(post("https://www.youtube.com/youtubei/v1/player?key=" + k.group(1), body.toString()));
+            } catch (Exception ignored) {
+                player = null;
+            }
+        }
+        // 2) Otherwise read the player data inside the web page.
+        if (player == null || player.optJSONObject("captions") == null) {
+            String json = jsonAfter(page, "ytInitialPlayerResponse = ");
+            if (json != null) {
+                try { player = new JSONObject(json); } catch (Exception ignored) { }
+            }
+        }
+        if (player == null) {
+            if (page.contains("g-recaptcha") || page.contains("unusual traffic")) {
+                throw new Exception("YouTube is asking for a robot check from this network. Try again later or on another network.");
+            }
+            throw new Exception("Couldn\u2019t read this YouTube video. Check the link.");
+        }
+        JSONObject details = player.optJSONObject("videoDetails");
+        if (details != null) {
+            info[0] = details.optString("title", null);
+            info[1] = details.optString("author", null);
+        }
+        JSONObject status = player.optJSONObject("playabilityStatus");
+        if (status != null && "ERROR".equals(status.optString("status"))) {
+            throw new Exception("This video is unavailable (it may be private or deleted).");
+        }
+        JSONObject caps = player.optJSONObject("captions");
+        JSONObject list = caps == null ? null : caps.optJSONObject("playerCaptionsTracklistRenderer");
+        JSONArray arr = list == null ? null : list.optJSONArray("captionTracks");
+        if (arr == null) return out;
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject o = arr.getJSONObject(i);
+            Track t = new Track();
+            t.url = o.optString("baseUrl").replace("\\u0026", "&");
+            t.lang = o.optString("languageCode");
+            JSONObject n = o.optJSONObject("name");
+            String name = n == null ? t.lang : n.has("simpleText") ? n.optString("simpleText")
+                    : n.optJSONArray("runs") != null ? n.optJSONArray("runs").optJSONObject(0).optString("text") : t.lang;
+            t.auto = "asr".equals(o.optString("kind"));
+            t.name = name.replace(" (auto-generated)", "") + (t.auto ? " (auto)" : "");
+            t.translatable = o.optBoolean("isTranslatable", true);
+            if (!t.url.isEmpty()) out.add(t);
+        }
+        return out;
+    }
+
+    /** Downloads and reads one caption track. tlang = "" for the original language. */
+    static List<Line> loadLines(Track t, String tlang) throws Exception {
+        String url = t.url.replaceAll("&fmt=[^&]*", "");
+        if (!tlang.isEmpty()) url += "&tlang=" + tlang;
+        String xml = get(url);
+        if (xml.trim().isEmpty()) throw new Exception("YouTube sent an empty transcript. Try again in a moment.");
+        List<Line> out = new ArrayList<Line>();
+        XmlPullParser x = Xml.newPullParser();
+        x.setInput(new StringReader(xml));
+        Line cur = null;
+        StringBuilder sb = null;
+        for (int ev = x.getEventType(); ev != XmlPullParser.END_DOCUMENT; ev = x.next()) {
+            if (ev == XmlPullParser.START_TAG) {
+                String tag = x.getName();
+                if ("text".equals(tag)) {           // classic format: <text start="1.2" dur="3.4">
+                    cur = new Line();
+                    cur.start = num(x.getAttributeValue(null, "start"), 0);
+                    cur.dur = num(x.getAttributeValue(null, "dur"), 0);
+                    sb = new StringBuilder();
+                } else if ("p".equals(tag)) {        // srv3 format: <p t="1200" d="3400">
+                    cur = new Line();
+                    cur.start = num(x.getAttributeValue(null, "t"), 0) / 1000.0;
+                    cur.dur = num(x.getAttributeValue(null, "d"), 0) / 1000.0;
+                    sb = new StringBuilder();
+                }
+            } else if (ev == XmlPullParser.TEXT && sb != null) {
+                sb.append(x.getText());
+            } else if (ev == XmlPullParser.END_TAG && cur != null && ("text".equals(x.getName()) || "p".equals(x.getName()))) {
+                String s = Html.fromHtml(sb.toString()).toString().replace('\n', ' ').replaceAll("\\s+", " ").trim();
+                if (!s.isEmpty()) { cur.text = s; out.add(cur); }
+                cur = null;
+                sb = null;
+            }
+        }
+        if (out.isEmpty()) throw new Exception("No text in this transcript.");
+        return out;
+    }
+
+    private static double num(String s, double d) {
+        try { return s == null ? d : Double.parseDouble(s); } catch (NumberFormatException e) { return d; }
+    }
+
+    /** The JSON object that starts right after marker in the page, found by matching braces. */
+    private static String jsonAfter(String page, String marker) {
+        int i = page.indexOf(marker);
+        if (i < 0) return null;
+        i = page.indexOf('{', i);
+        if (i < 0) return null;
+        int depth = 0;
+        boolean str = false, esc = false;
+        for (int j = i; j < page.length(); j++) {
+            char c = page.charAt(j);
+            if (str) {
+                if (esc) esc = false;
+                else if (c == '\\') esc = true;
+                else if (c == '"') str = false;
+            } else if (c == '"') str = true;
+            else if (c == '{') depth++;
+            else if (c == '}' && --depth == 0) return page.substring(i, j + 1);
+        }
+        return null;
+    }
+
+    private static String get(String url) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setConnectTimeout(15000);
+        c.setReadTimeout(30000);
+        c.setRequestProperty("User-Agent", UA);
+        c.setRequestProperty("Accept-Language", "en-US,en;q=0.9");
+        c.setRequestProperty("Cookie", "CONSENT=YES+cb; SOCS=CAI");
+        return read(c);
+    }
+
+    private static String post(String url, String json) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setConnectTimeout(15000);
+        c.setReadTimeout(30000);
+        c.setRequestMethod("POST");
+        c.setDoOutput(true);
+        c.setRequestProperty("Content-Type", "application/json");
+        c.setRequestProperty("User-Agent", "com.google.android.youtube/20.10.38 (Linux; U; Android 13) gzip");
+        c.setRequestProperty("Accept-Language", "en-US,en;q=0.9");
+        OutputStream o = c.getOutputStream();
+        o.write(json.getBytes("UTF-8"));
+        o.close();
+        return read(c);
+    }
+
+    private static String read(HttpURLConnection c) throws Exception {
+        int code = c.getResponseCode();
+        InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
+        ByteArrayOutputStream buf = new ByteArrayOutputStream();
+        if (in != null) {
+            byte[] b = new byte[16384];
+            int n;
+            while ((n = in.read(b)) > 0) buf.write(b, 0, n);
+            in.close();
+        }
+        c.disconnect();
+        if (code == 429) throw new Exception("YouTube says too many requests. Wait a few minutes and try again.");
+        if (code >= 400) throw new Exception("YouTube answered with an error (" + code + "). Try again.");
+        return buf.toString("UTF-8");
+    }
+
+    // ------------------------------------------------------------------
+    // Result
+    // ------------------------------------------------------------------
+
+    private void showResult() {
+        resultBox.removeAllViews();
+        LinearLayout head = ui.card(resultBox);
+        TextView t = ui.text(videoTitle, 16, Page.TEXT, true);
+        t.setMaxLines(2);
+        t.setEllipsize(TextUtils.TruncateAt.END);
+        head.addView(t);
+        double end = lines.isEmpty() ? 0 : lines.get(lines.size() - 1).start + lines.get(lines.size() - 1).dur;
+        String text = plainText();
+        int words = text.trim().isEmpty() ? 0 : text.trim().split("\\s+").length;
+        head.addView(ui.text((channel.isEmpty() ? "" : channel + "  \u00B7  ") + stamp(end) + "  \u00B7  " + words + " words", 12, Page.MUTED, false));
+
+        // Caption language chips
+        if (tracks.size() > 1) {
+            ui.section(resultBox, "Caption language");
+            HorizontalScrollView hs = new HorizontalScrollView(act);
+            hs.setHorizontalScrollBarEnabled(false);
+            LinearLayout chips = ui.row();
+            for (int i = 0; i < tracks.size(); i++) {
+                final int idx = i;
+                chips.addView(chip(tracks.get(i).name, i == trackIndex, new Runnable() {
+                    @Override public void run() { trackIndex = idx; reload(); }
+                }));
+            }
+            hs.addView(chips);
+            resultBox.addView(hs);
+        }
+        // Translation chips (YouTube's own machine translation)
+        if (tracks.get(trackIndex).translatable) {
+            ui.section(resultBox, "Translate (by YouTube)");
+            LinearLayout chips = ui.row();
+            String[][] opts = {{"", "Original"}, {"fil", "Tagalog"}, {"en", "English"}};
+            for (final String[] o : opts) {
+                chips.addView(chip(o[1], translateTo.equals(o[0]), new Runnable() {
+                    @Override public void run() { translateTo = o[0]; reload(); }
+                }));
+            }
+            resultBox.addView(chips);
+        }
+
+        // Actions
+        ui.section(resultBox, "Script");
+        LinearLayout act1 = ui.row();
+        act1.addView(ui.button("Copy", true, new Runnable() {
+            @Override public void run() { ui.copy(currentText(), "Script"); }
+        }), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        act1.addView(ui.button("Save to Studio", false, new Runnable() {
+            @Override public void run() { saveToStudio(); }
+        }), margin(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.3f)));
+        resultBox.addView(act1);
+        LinearLayout act2 = ui.row();
+        act2.setPadding(0, dp(8), 0, 0);
+        act2.addView(ui.button("Share", false, new Runnable() {
+            @Override public void run() {
+                Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain")
+                        .putExtra(Intent.EXTRA_SUBJECT, videoTitle).putExtra(Intent.EXTRA_TEXT, currentText());
+                act.startActivity(Intent.createChooser(i, "Share script"));
+            }
+        }), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        act2.addView(ui.button(".txt", false, new Runnable() {
+            @Override public void run() { saveFile(safeName() + ".txt", "text/plain", currentText()); }
+        }), margin(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)));
+        act2.addView(ui.button(".srt", false, new Runnable() {
+            @Override public void run() { saveFile(safeName() + ".srt", "application/x-subrip", srt()); }
+        }), margin(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)));
+        resultBox.addView(act2);
+
+        // Text
+        LinearLayout tc = ui.card(resultBox);
+        ((LinearLayout.LayoutParams) tc.getLayoutParams()).topMargin = dp(12);
+        LinearLayout tr = ui.row();
+        tr.addView(ui.text(timestamps ? "With timestamps" : "Plain text", 12.5f, Page.MUTED, false),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView sw = ui.text(timestamps ? "Hide times" : "Show times", 12.5f, Page.LAVENDER, true);
+        sw.setPadding(dp(8), dp(4), 0, dp(8));
+        sw.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { timestamps = !timestamps; showResult(); }
+        });
+        tr.addView(sw);
+        tc.addView(tr);
+        TextView body = ui.text(currentText(), 15, 0xFFEDEAF7, false);
+        body.setTextIsSelectable(true);
+        body.setLineSpacing(0, 1.25f);
+        tc.addView(body);
+    }
+
+    private LinearLayout.LayoutParams margin(LinearLayout.LayoutParams lp) { lp.leftMargin = dp(8); return lp; }
+
+    private TextView chip(String label, boolean on, final Runnable r) {
+        TextView c = ui.text(label, 13, on ? 0xFFFFFFFF : Page.MUTED, on);
+        c.setPadding(dp(12), dp(7), dp(12), dp(7));
+        c.setBackground(ui.chipBg(Page.VIOLET, on));
+        c.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { r.run(); }
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.rightMargin = dp(6);
+        c.setLayoutParams(lp);
+        return c;
+    }
+
+    private String currentText() { return timestamps ? timedText() : plainText(); }
+
+    /** Caption lines joined into readable paragraphs (a new paragraph after a long pause). */
+    String plainText() {
+        StringBuilder sb = new StringBuilder();
+        double lastEnd = 0;
+        for (Line l : lines) {
+            if (sb.length() > 0) sb.append(l.start - lastEnd > 2.0 ? "\n\n" : " ");
+            sb.append(l.text);
+            lastEnd = l.start + l.dur;
+        }
+        return sb.toString().replaceAll(" +", " ").trim();
+    }
+
+    private String timedText() {
+        StringBuilder sb = new StringBuilder();
+        for (Line l : lines) sb.append('[').append(stamp(l.start)).append("] ").append(l.text).append('\n');
+        return sb.toString().trim();
+    }
+
+    private String srt() {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < lines.size(); i++) {
+            Line l = lines.get(i);
+            double end = l.start + l.dur;
+            if (i + 1 < lines.size()) end = Math.min(end, lines.get(i + 1).start);
+            if (end <= l.start) end = l.start + 1;
+            sb.append(i + 1).append('\n').append(srtTime(l.start)).append(" --> ").append(srtTime(end)).append('\n')
+                    .append(l.text).append("\n\n");
+        }
+        return sb.toString();
+    }
+
+    private static String srtTime(double s) {
+        long ms = Math.round(s * 1000);
+        return String.format(Locale.US, "%02d:%02d:%02d,%03d", ms / 3600000, (ms / 60000) % 60, (ms / 1000) % 60, ms % 1000);
+    }
+
+    static String stamp(double s) {
+        long t = (long) s;
+        return t >= 3600 ? String.format(Locale.US, "%d:%02d:%02d", t / 3600, (t / 60) % 60, t % 60)
+                : String.format(Locale.US, "%d:%02d", t / 60, t % 60);
+    }
+
+    private String safeName() {
+        String n = videoTitle.replaceAll("[\\\\/:*?\"<>|]", "").trim();
+        if (n.length() > 60) n = n.substring(0, 60);
+        return n.isEmpty() ? "transcript" : n;
+    }
+
+    private void saveFile(String name, String mime, final String content) {
+        Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType(mime);
+        i.putExtra(Intent.EXTRA_TITLE, name);
+        app.startForResult(i, new App.Result() {
+            @Override public void onResult(Intent data) {
+                if (data == null || data.getData() == null) return;
+                OutputStream out = null;
+                try {
+                    out = act.getContentResolver().openOutputStream(data.getData(), "w");
+                    if (out == null) throw new java.io.IOException();
+                    out.write(content.getBytes("UTF-8"));
+                    ui.toast("Saved \u2713");
+                } catch (Exception e) {
+                    ui.toast("Couldn\u2019t save the file");
+                } finally {
+                    try { if (out != null) out.close(); } catch (Exception ignored) { }
+                }
+            }
+        });
+    }
+
+    /** Puts the script into a video's Studio (original script, or the dub lines when translated). */
+    private void saveToStudio() {
+        final List<VideoItem> list = new ArrayList<VideoItem>();
+        List<String> labels = new ArrayList<String>();
+        for (Folder f : app.folders()) {
+            if (f.archived) continue;
+            for (VideoItem v : app.inFolder(f.id)) { list.add(v); labels.add(v.title + "  \u2014  " + f.name); }
+        }
+        for (VideoItem v : app.inFolder("")) { list.add(v); labels.add(v.title + "  \u2014  Unsorted"); }
+        if (list.isEmpty()) { ui.toast("Add a video to a folder first"); return; }
+        final boolean asDub = !translateTo.isEmpty();
+        new AlertDialog.Builder(act)
+                .setTitle(asDub ? "Save as dub lines of\u2026" : "Save as script of\u2026")
+                .setItems(labels.toArray(new String[0]), new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int which) {
+                        final VideoItem v = list.get(which);
+                        final String text = plainText();
+                        String old = asDub ? v.translation : v.script;
+                        Runnable put = new Runnable() {
+                            @Override public void run() {
+                                if (asDub) v.translation = text; else v.script = text;
+                                if (v.stage == 0 && !v.published) v.stage = asDub ? 2 : 1;
+                                app.saveAll();
+                                ui.toast("Saved to \u201C" + v.title + "\u201D");
+                            }
+                        };
+                        if (old == null || old.trim().isEmpty()) { put.run(); return; }
+                        final Runnable fput = put;
+                        new AlertDialog.Builder(act)
+                                .setTitle("Replace the existing text?")
+                                .setMessage("\u201C" + v.title + "\u201D already has " + (asDub ? "dub lines" : "a script") + ".")
+                                .setPositiveButton("Replace", new DialogInterface.OnClickListener() {
+                                    @Override public void onClick(DialogInterface d2, int w) { fput.run(); }
+                                })
+                                .setNegativeButton("Cancel", null)
+                                .show();
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    // ------------------------------------------------------------------
+    // History (last 20 transcripts, kept on the phone)
+    // ------------------------------------------------------------------
+
+    private SharedPreferences prefs() { return act.getSharedPreferences("nodieu_transcripts", Context.MODE_PRIVATE); }
+
+    private JSONArray history() {
+        try { return new JSONArray(prefs().getString("list", "[]")); } catch (Exception e) { return new JSONArray(); }
+    }
+
+    private void saveHistory() {
+        try {
+            JSONArray old = history();
+            JSONArray out = new JSONArray();
+            JSONObject o = new JSONObject();
+            o.put("id", videoId);
+            o.put("title", videoTitle);
+            o.put("channel", channel);
+            o.put("at", System.currentTimeMillis());
+            out.put(o);
+            for (int i = 0; i < old.length() && out.length() < 20; i++) {
+                if (!videoId.equals(old.getJSONObject(i).optString("id"))) out.put(old.getJSONObject(i));
+            }
+            prefs().edit().putString("list", out.toString()).apply();
+        } catch (Exception ignored) { }
+    }
+
+    private void buildHistory() {
+        JSONArray h = history();
+        if (h.length() == 0) return;
+        ui.section(body, "Recent");
+        for (int i = 0; i < h.length(); i++) {
+            final JSONObject o = h.optJSONObject(i);
+            if (o == null) continue;
+            LinearLayout r = ui.card(body);
+            TextView t = ui.text(o.optString("title"), 14, Page.TEXT, true);
+            t.setSingleLine(true);
+            t.setEllipsize(TextUtils.TruncateAt.END);
+            r.addView(t);
+            String ch = o.optString("channel");
+            r.addView(ui.text((ch.isEmpty() ? "" : ch + "  \u00B7  ") + DateFormat.format("MMM d", o.optLong("at")), 12, Page.MUTED, false));
+            r.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    linkField.setText("https://youtu.be/" + o.optString("id"));
+                    fetch();
+                }
+            });
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Helpers
+    // ------------------------------------------------------------------
+
+    private void setStatus(boolean working, String s) {
+        spinner.setVisibility(working ? View.VISIBLE : View.GONE);
+        status.setText(s);
+        status.setTextColor(working ? Page.LAVENDER : 0xFFFCA5A5);
+        if (!working && s.startsWith("Link pasted")) status.setTextColor(Page.LAVENDER);
+    }
+
+    private String clipboardText() {
+        ClipboardManager cm = (ClipboardManager) act.getSystemService(Context.CLIPBOARD_SERVICE);
+        if (cm == null || !cm.hasPrimaryClip()) return null;
+        ClipData c = cm.getPrimaryClip();
+        if (c == null || c.getItemCount() == 0) return null;
+        CharSequence t = c.getItemAt(0).coerceToText(act);
+        return t == null ? null : t.toString();
+    }
+
+    private String clipboardLink() {
+        String c = clipboardText();
+        return c != null && videoIdOf(c) != null && c.contains("you") ? c.trim() : null;
+    }
+
+    private void hideKeyboard(View v) {
+        InputMethodManager im = (InputMethodManager) act.getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (im != null && v != null) im.hideSoftInputFromWindow(v.getWindowToken(), 0);
+    }
+
+    private int dp(float v) { return (int) (v * act.getResources().getDisplayMetrics().density + 0.5f); }
+
+    /** Borrows Page's building blocks without opening a page. */
+    private static final class PageLike {
+        final Page page;
+        PageLike(android.app.Activity a) { page = new Page(a, "", null, false); }
+    }
+}

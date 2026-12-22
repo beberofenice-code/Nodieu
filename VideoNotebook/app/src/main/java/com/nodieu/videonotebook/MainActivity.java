@@ -125,6 +125,8 @@ public class MainActivity extends Activity implements App {
     private final TextView[] navLabels = new TextView[3];
     private VideoAdapter adapter;
     private SphereMenu sphereMenu;
+    private Transcriber transcriber;
+    private android.view.GestureDetector swipe;
     private View moreBtn;
     private LinearLayout homeHero;
     private View calBtn, boardBtn;
@@ -240,6 +242,18 @@ public class MainActivity extends Activity implements App {
             @Override public void onHomeColorChanged() { applyChrome(currentFolder == null); refresh(); }
         });
         moreBtn = findViewById(R.id.moreBtn);
+        transcriber = new Transcriber(this, (FrameLayout) findViewById(R.id.root));
+        // Swipe left on the home screen for the Transcriber; swipe right to come back.
+        swipe = new android.view.GestureDetector(this, new android.view.GestureDetector.SimpleOnGestureListener() {
+            @Override public boolean onFling(MotionEvent a, MotionEvent b, float vx, float vy) {
+                if (a == null || b == null) return false;
+                float dx = b.getX() - a.getX(), dy = b.getY() - a.getY();
+                if (Math.abs(dx) < dp(90) || Math.abs(dx) < Math.abs(dy) * 1.6f || Math.abs(vx) < 700) return false;
+                if (dx < 0 && currentFolder == null && !transcriber.isOpen()) { transcriber.open(null); return true; }
+                if (dx > 0 && transcriber.isOpen()) { transcriber.close(); return true; }
+                return false;
+            }
+        });
         homeHero = (LinearLayout) findViewById(R.id.homeHero);
         moreBtn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { showMoreMenu(v); }
@@ -434,9 +448,32 @@ public class MainActivity extends Activity implements App {
         handleShortcut(intent);
     }
 
-    /** Home screen shortcuts (long-press the Nodieu icon). */
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent e) {
+        if (swipe != null && (currentFolder == null || transcriber.isOpen())) swipe.onTouchEvent(e);
+        return super.dispatchTouchEvent(e);
+    }
+
+    /** Home screen shortcuts (long-press the Nodieu icon) and links shared to Nodieu. */
     private void handleShortcut(Intent intent) {
         if (intent == null || intent.getAction() == null) return;
+        if (Intent.ACTION_SEND.equals(intent.getAction())) {
+            final String text = intent.getStringExtra(Intent.EXTRA_TEXT);
+            intent.setAction(null);
+            if (text == null) return;
+            main.postDelayed(new Runnable() {
+                @Override public void run() {
+                    if (isFinishing()) return;
+                    AppLock.whenUnlocked(new Runnable() {
+                        @Override public void run() {
+                            if (currentFolder != null) goHome();
+                            transcriber.open(text);
+                        }
+                    });
+                }
+            }, 350);
+            return;
+        }
         final String a = intent.getAction();
         intent.setAction(null);
         main.postDelayed(new Runnable() {
@@ -700,6 +737,7 @@ public class MainActivity extends Activity implements App {
 
     @Override
     public void onBackPressed() {
+        if (transcriber != null && transcriber.isOpen()) { transcriber.close(); return; }
         if (sphereMenu != null && sphereMenu.onBack()) return;
         if (searchRow.getVisibility() == View.VISIBLE) { toggleSearch(false); return; }
         if (currentFolder != null) { goHome(); return; }
@@ -1781,6 +1819,7 @@ public class MainActivity extends Activity implements App {
         ((FrameLayout.LayoutParams) snack.getLayoutParams()).bottomMargin = dp(atHome ? 24 : 84);
         fabWrap.requestLayout();
         if (sphereMenu != null) sphereMenu.setVisible(atHome);
+        if (!atHome && transcriber != null) transcriber.close();
 
         if (atHome) {
             headerTitle.setText("Nodieu");
@@ -1900,6 +1939,9 @@ public class MainActivity extends Activity implements App {
                 @Override public void run() { Board.open(MainActivity.this, null); }
             }));
         }
+        homeHero.addView(HomeViews.transcriberCard(this, new Runnable() {
+            @Override public void run() { transcriber.open(null); }
+        }));
         homeHero.addView(HomeViews.section(this, "Folders", folders.size(), new Runnable() {
             @Override public void run() { showFolderDialog(null); }
         }));
