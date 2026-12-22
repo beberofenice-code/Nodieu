@@ -1,0 +1,3 @@
+<!doctype html><meta charset=utf8><canvas id=c width=1200 height=750></canvas>
+<script type=importmap>{"imports":{"three":"/three/three.module.js"}}</script>
+<script type=module>import * as E from './engine.js';import './props.js';E.init(document.getElementById('c'));window.draw=(s,n,p)=>{try{const r=E.render(s,n,p);return{w:r.warn,m:r.meshes,u:document.getElementById('c').toDataURL('image/webp',.5)}}catch(e){return{w:['ERR '+e.message+' '+e.stack.slice(0,300)]}}};window.ready=1</script>

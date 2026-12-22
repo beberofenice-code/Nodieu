@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Therapy environment sketches</title>
+<meta name="claude:search" content="A sketchbook of 400 ink environment drawings for Therapy, an open world 3D horror game. Browse 20 areas such as kitchens, restaurants, haunted houses, streets, forest, school and carnival. Open a sketch full size, search, star the ones to keep and copy the list. Hatched black ink on grey paper with red accents. Also: concept art gallery, level design book.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Jolly+Lodger&display=swap">
+<style>
+:root{color-scheme:light;--ink:#15171a;--red:#9c0f0d;--paper:#bdc4bd}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 "Alegreya Sans","Segoe UI",sans-serif;overflow-x:clip}
+img{display:block;width:100%;height:auto}
+h1,h2,dialog h3{font-family:"Jolly Lodger","Alegreya Sans",cursive;font-weight:400;line-height:1;margin:0}
+button,input,select{font:inherit;color:inherit;min-height:44px;border:1.5px solid var(--ink);background:transparent;border-radius:3px;padding:6px 14px}
+input,select{font-size:16px;background:#ffffff59}
+button{cursor:pointer;font-weight:500}button:hover{background:#15171a1f}
+button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.w{max-width:1320px;margin:auto;padding-inline:max(16px,3vw)}
+header{background:#bdc4bd}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);gap:0 28px;align-items:center;padding-block:14px 6px}
+h1{font-size:clamp(76px,8vw,112px);line-height:.85}
+.hero p{margin:14px 0 0;max-width:36ch;font-size:19px}
+.tools{position:sticky;top:0;z-index:2;background:#15171a;color:#eef0ea;padding-block:9px}
+.tools .w{display:flex;gap:8px;flex-wrap:wrap}
+.tools input{flex:1 1 170px}.tools select{flex:1 1 170px}
+.tools input,.tools select,.tools button{border-color:#8d938c;background:#24272a;color:#eef0ea}
+.tools input::placeholder{color:#b9beb6}.tools button[aria-pressed=true]{background:#b3110e;border-color:#b3110e}
+section{padding-block:34px 44px}
+section[hidden],figure[hidden]{display:none}
+h2{font-size:clamp(40px,5vw,60px)}
+.in{margin:6px 0 20px;max-width:62ch;font-size:18px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr));gap:26px 18px}
+figure{margin:0;position:relative}
+.o{display:block;width:100%;padding:0;border:0;min-height:0;aspect-ratio:8/5}.o:hover{background:none;filter:contrast(1.12)}
+figcaption{padding:4px 6px 0;display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:0 8px}
+figcaption b{font-size:18px;line-height:1.25}figcaption span{display:block;line-height:1.35}
+.s{padding:0;width:44px;font-size:21px;line-height:1}
+#none{padding:60px 16px;text-align:center}
+dialog{border:0;padding:0;width:min(1260px,100vw);max-width:100vw;max-height:100dvh;color:var(--ink);background:var(--paper)}
+dialog::backdrop{background:#0b0c0ee8}
+[hidden]{display:none!important}
+#story{padding-block:34px 0}#story p{max-width:68ch;margin:8px 0 0;font-size:18px}
+#mlist section{padding-block:34px 20px}
+article{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:4px 30px;padding-block:22px 26px;border-top:1.5px solid #15171a55;align-items:start}
+article h3{font-size:24px;line-height:1.2;margin:0;font-weight:700}
+article p,article ul{margin:8px 0 0;max-width:66ch}article ul{padding-left:20px}article li{margin-bottom:2px}
+.pics{display:grid;gap:8px}.more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.meta{font-weight:500}.sol{margin-top:10px}.sol p{margin:0 0 4px;padding:10px 14px;background:#ffffff59;border-radius:3px}.sol summary{font-weight:700;color:#7d0b09}
+.d{padding:4px 18px 18px;display:grid;gap:8px}
+.d p{margin:0;max-width:70ch}dialog h3{font-size:42px}
+.r{display:flex;gap:8px;flex-wrap:wrap}
+.r button{flex:0 1 auto}
+code{display:block;font-size:14px;overflow-wrap:anywhere;padding-top:6px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+footer{background:#15171a;color:#dfe2dc;padding-block:26px}
+footer p{margin:0;max-width:75ch}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.hero img{order:-1}.hero p{margin-top:6px}.tools{position:static}section{padding-block:26px 34px}article{grid-template-columns:minmax(0,1fr);gap:12px}}
+</style></head><body>
+<header><div class="w hero"><div><h1>Therapy</h1><p>400 environment sketches and 100 mission puzzles for an open world horror game: one locked hospital, the town around it, and the dream underneath.</p></div><img src="sketches/002.webp" width="1200" height="750" alt="Ink sketch of the Therapy hospital at night with one red window"></div></header>
+<div class="tools"><div class="w"><button id="vs" aria-pressed="true">400 sketches</button><button id="vm" aria-pressed="false">100 missions</button><input id="q" type="search" placeholder="Search 400 sketches" aria-label="Search sketches"><select id="area" aria-label="Go to area"><option value="">All 20 areas</option></select><button id="fav" aria-pressed="false">★ Starred (0)</button><button id="copy">Copy starred list</button><button id="sols" aria-pressed="false" hidden>Show all solutions</button></div></div>
+<main id="list"><p id="none">Loading the sketchbook…</p></main>
+<main id="mlist" hidden><div class="w" id="story"><h2>The story</h2><p>You wake up in a town where every clock stopped at 3:07. You remember nothing. In the hospital, eight patients sit in a circle of nine chairs. The Doctor says that you must finish your therapy before you can leave.</p><p>There are 5 missions in each of the 20 areas. Items from one mission open later missions. The last mission in each of the first 19 areas also gives you one letter. Together the letters make a secret sentence, and mission 99 needs it.</p><p>Every solution is hidden until you open it, so you can try the puzzles first.</p></div><p id="mnone" class="w" hidden>No mission matches. Try a shorter word.</p><div id="ml"></div></main>
+<footer><div class="w"><p>Every sketch is drawn from a real 3D layout measured in metres, so the perspective is true and a room can be rebuilt at the same size in a game engine. Open a sketch to see its layout line. Stars are saved in this browser only.</p></div></footer>
+<dialog id="dlg" aria-labelledby="dn"><img id="di" width="1200" height="750" alt=""><div class="d"><h3 id="dn"></h3><p id="dt"></p><div class="r"><button id="prev">Previous</button><button id="next">Next</button><button id="dstar" aria-pressed="false">★ Star</button><button id="close">Close</button></div><details><summary>3D layout</summary><p>Item, then x,z,angle in metres and degrees. @ is height, * is scale, B L R are the back, left and right walls.</p><code id="dl"></code></details></div></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='therapy-stars';let S=[],M=[],view='s',cur=0,only=false,stars=new Set();
+try{stars=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(e){}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),slug=t=>t.toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'');
+const shown=()=>{const q=$('q').value.trim().toLowerCase(),a=$('area').value;return S.filter(s=>(!only||stars.has(s.id))&&(!a||slug(s.area)===a)&&(!q||(s.id+' '+s.name+' '+s.note+' '+s.area).toLowerCase().includes(q)))};
+const mark=()=>{$('fav').textContent=`★ Starred (${stars.size})`;document.querySelectorAll('.s').forEach(b=>b.setAttribute('aria-pressed',stars.has(b.dataset.id)));$('dstar').setAttribute('aria-pressed',!!S[cur]&&stars.has(S[cur].id))};
+const filter=()=>{if(view==='m'){const q=$('q').value.trim().toLowerCase(),a=$('area').value;let c=0;document.querySelectorAll('article').forEach(e=>{const m=M[e.dataset.m];e.hidden=!((!a||slug(m.area)===a)&&(!q||[m.n,m.title,m.area,m.type,m.goal,m.puzzle,...m.clues,...m.needs,...m.gives].join(' ').toLowerCase().includes(q)));c+=!e.hidden});document.querySelectorAll('#ml section').forEach(e=>e.hidden=!e.querySelector('article:not([hidden])'));$('mnone').hidden=c>0;return}const v=new Set(shown().map(s=>s.id));document.querySelectorAll('figure').forEach(f=>f.hidden=!v.has(f.dataset.id));document.querySelectorAll('#list section').forEach(e=>e.hidden=!e.querySelector('figure:not([hidden])'));$('none').hidden=v.size>0;$('none').textContent=only&&!stars.size?'No stars yet. Press ★ on any sketch you want to keep.':'No sketch matches. Try a shorter word.'};
+const star=id=>{stars.has(id)?stars.delete(id):stars.add(id);try{localStorage.setItem(KEY,JSON.stringify([...stars]))}catch(e){}mark();if(only)filter()};
+const open=i=>{cur=i;const s=S[i];$('di').src=`sketches/${s.id}.webp`;$('di').alt='Ink sketch: '+s.name;$('dn').textContent=s.n+'. '+s.name;$('dt').textContent=s.note+' ('+s.area+')';$('dl').textContent=s.layout;$('dlg').style.setProperty('--paper',s.paper);mark();if(!$('dlg').open)$('dlg').showModal()};
+const step=d=>{const v=view==='m'?S:shown();if(!v.length)return;const k=v.indexOf(S[cur]);open(S.indexOf(v[((k<0?0:k+d)+v.length)%v.length]))};
+const show=v=>{view=v;const m=v==='m';$('list').hidden=m;$('mlist').hidden=!m;$('vs').setAttribute('aria-pressed',!m);$('vm').setAttribute('aria-pressed',m);$('fav').hidden=$('copy').hidden=m;$('sols').hidden=!m;$('q').placeholder=m?'Search 100 missions':'Search 400 sketches';$('q').setAttribute('aria-label',m?'Search missions':'Search sketches');filter()};
+const pic=n=>`<button class="o" data-i="${n-1}" aria-label="Open sketch ${n}, ${esc(S[n-1].name)}"><img loading="lazy" decoding="async" src="sketches/${S[n-1].id}.webp" width="1200" height="750" alt="Ink sketch: ${esc(S[n-1].name)}"></button>`;
+const missions=()=>fetch('missions.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{M=d;const A=[...new Set(d.map(m=>m.area))];
+$('ml').innerHTML=A.map(a=>{const x=d.filter(m=>m.area===a);return `<section style="background:${esc(S[x[0].scenes[0]-1].area===a?S[x[0].scenes[0]-1].paper:S.find(s=>s.area===a).paper)}"><div class="w"><h2>${esc(a)}</h2>${x.map(m=>`<article data-m="${m.n-1}"><div class="pics">${pic(m.scenes[0])}${m.scenes.length>1?`<div class="more">${m.scenes.slice(1).map(n=>pic(n)).join('')}</div>`:''}</div><div><h3>${m.n}. ${esc(m.title)}</h3><p class="meta">${esc(m.type)}, difficulty ${m.level} of 5</p><p><b>Goal:</b> ${esc(m.goal)}</p><p><b>Puzzle:</b> ${esc(m.puzzle)}</p><p><b>Clues:</b></p><ul>${m.clues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul><p><b>Danger:</b> ${esc(m.danger)}</p><p><b>You need:</b> ${esc(m.needs.join(', ')||'nothing')}</p><p><b>You get:</b> ${esc(m.gives.join(', '))}${m.letter?`, and the letter ${m.letter}`:''}</p><details class="sol"><summary>Show solution</summary><p>${esc(m.solution)}</p></details></div></article>`).join('')}</div></section>`}).join('');filter()}).catch(()=>{$('mnone').hidden=false;$('mnone').textContent='The missions did not load. Refresh the page to try again.'});
+$('vs').onclick=()=>show('s');$('vm').onclick=()=>show('m');
+$('ml').addEventListener('click',e=>{const o=e.target.closest('.o');if(o)open(+o.dataset.i)});
+$('sols').onclick=()=>{const on=$('sols').getAttribute('aria-pressed')!=='true';$('sols').setAttribute('aria-pressed',on);$('sols').textContent=on?'Hide all solutions':'Show all solutions';document.querySelectorAll('.sol').forEach(d=>d.open=on)};
+fetch('scenes.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{S=d;const A=[];S.forEach((s,i)=>{let a=A.find(a=>a.n===s.area);if(!a)A.push(a={n:s.area,t:s.intro,p:s.paper,x:[]});a.x.push([s,i])});
+A.forEach(a=>$('area').add(new Option(a.n,slug(a.n))));
+$('list').insertAdjacentHTML('beforeend',A.map(a=>`<section id="${slug(a.n)}" style="background:${esc(a.p)}"><div class="w"><h2>${esc(a.n)}</h2><p class="in">${esc(a.t)}</p><div class="g">${a.x.map(([s,i])=>`<figure data-id="${s.id}"><button class="o" data-i="${i}" aria-label="Open ${esc(s.name)}"><img loading="lazy" decoding="async" src="sketches/${s.id}.webp" width="1200" height="750" alt="Ink sketch: ${esc(s.name)}"></button><figcaption><div><b>${s.n}. ${esc(s.name)}</b><span>${esc(s.note)}</span></div><button class="s" data-id="${s.id}" aria-label="Star ${esc(s.name)}">★</button></figcaption></figure>`).join('')}</div></div></section>`).join(''));
+mark();filter();missions();if(location.hash==='#missions')show('m');else if(location.hash)document.querySelector('section'+location.hash.replace(/[^#a-z-]/g,''))?.scrollIntoView()}).catch(()=>{$('none').hidden=false;$('none').textContent='The sketch list did not load. Refresh the page to try again.'});
+$('list').addEventListener('click',e=>{const o=e.target.closest('.o'),s=e.target.closest('.s');if(o)open(+o.dataset.i);if(s)star(s.dataset.id)});
+$('q').addEventListener('input',filter);$('area').addEventListener('change',()=>{filter();$(view==='m'?'ml':'list').scrollIntoView()});
+$('fav').onclick=()=>{only=!only;$('fav').setAttribute('aria-pressed',only);filter()};
+$('copy').onclick=async()=>{const t=S.filter(s=>stars.has(s.id)).map(s=>s.n+'. '+s.name).join('\n');let m='Star some first';if(t)try{await navigator.clipboard.writeText(t);m='Copied'}catch(e){m='Copy was blocked'}$('copy').textContent=m;setTimeout(()=>$('copy').textContent='Copy starred list',1800)};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('close').onclick=()=>$('dlg').close();$('dstar').onclick=()=>star(S[cur].id);
+$('dlg').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+addEventListener('claude:export',e=>e.detail.setRows('#list',S.map(s=>({Number:s.n,Area:s.area,Name:s.name,Note:s.note,Starred:stars.has(s.id)?'yes':''}))));
+}
+</script></body></html>
