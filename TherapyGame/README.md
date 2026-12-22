@@ -11,6 +11,14 @@
 
   Then open http://localhost:8000.
 
+## Missions
+
+`missions/missions.txt` holds 100 mission puzzles, 5 for each area, one per line. `missions.json` is made from it for the gallery page.
+
+    node tools/missions.mjs
+
+This checks that every item is found before it is needed, solves the number and logic puzzles by brute force to confirm the written answers, and then writes `missions.json`.
+
 ## Changing a sketch
 
 Each sketch is one line in `tools/scenes/*.txt`. It describes a real 3D layout, with sizes in metres:
