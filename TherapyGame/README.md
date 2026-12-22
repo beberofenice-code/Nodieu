@@ -17,6 +17,7 @@
 
 - Each level uses its mission's sketches and more rooms of the same area, 4 to 7 rooms in a ring.
 - Find the clues, open the lock, then go back to the first room to get out.
+- Always landscape: on an upright phone the picture is turned.
 - Controls: left thumb walks, right thumb looks. Keyboard: WASD, mouse, Shift (run), E (use), Space (strike), F (light).
 - Playing together uses the live room of the published claude.ai page. From another web server the game runs for one player.
 

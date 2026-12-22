@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="game/style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head>
 <body data-at="menu">
+<div id="stage">
 <canvas id="view" tabindex="-1" aria-label="Game view"></canvas><div id="fade"></div>
 
 <section id="menu" class="screen">
@@ -34,5 +35,6 @@
 
 <div id="sheet" role="dialog" aria-labelledby="s-title" hidden><button id="shut" type="button">Step back</button><h2 id="s-title"></h2><div class="two"><div><p id="s-text"></p><ul id="s-clues"></ul></div><div><p id="s-msg" aria-live="assertive"></p><div id="s-play"></div><button id="answer" type="button" hidden>Show me the answer</button></div></div></div>
 <div id="pause" role="dialog" aria-label="Paused" hidden><h2>Paused</h2><button id="back" class="main" type="button">Keep going</button><button id="snd2" type="button">Sound: on</button><button id="quit" type="button">Leave level</button><p class="small">Left thumb walks. Right thumb looks.<br>Keyboard: WASD, mouse, Shift, E, Space, F.</p></div>
+</div>
 <script type="module" src="game/main.js"></script>
 </body></html>
