@@ -1,0 +1,3 @@
+import fs from 'fs'; import path from 'path';
+// scenes/*.txt: "# Area | intro | r,g,b paper"  then  "Name | what happens here | layout"
+export function load() { const out = []; let a = null, n = 0, ai = 0; const dir = path.join(import.meta.dirname, 'scenes'); for (const l of fs.readdirSync(dir).sort().map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n').split('\n')) { if (!l.trim()) continue; const p = l.split('|').map(s => s.trim()); if (l[0] === '#') { a = { area: p[0].slice(1).trim(), intro: p[1], paper: p[2].split(',').map(Number), ai: ai++ }; continue; } n++; out.push({ ...a, n, id: String(n).padStart(3, '0'), name: p[0], note: p[1], src: p[2] }); } return out; }
