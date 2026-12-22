@@ -137,7 +137,7 @@ final class Transcriber {
         LinearLayout titles = new LinearLayout(act);
         titles.setOrientation(LinearLayout.VERTICAL);
         titles.addView(ui.text("Transcriber", 19, Page.TEXT, true));
-        titles.addView(ui.text("Get the script of a YouTube video", 12, Page.LAVENDER, false));
+        titles.addView(ui.text("Get the script of any video", 12, Page.LAVENDER, false));
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         tp.leftMargin = dp(4);
         bar.addView(titles, tp);
@@ -194,7 +194,7 @@ final class Transcriber {
 
         LinearLayout card = ui.card(body);
         card.addView(ui.text("Video link", 14, Page.TEXT, true));
-        TextView hint = ui.text("Paste a YouTube link, or in the YouTube app tap Share \u2192 Nodieu.", 12.5f, Page.MUTED, false);
+        TextView hint = ui.text("Paste a link from YouTube, Facebook, TikTok, Instagram\u2026 or tap Share \u2192 Nodieu in those apps.", 12.5f, Page.MUTED, false);
         hint.setPadding(0, dp(2), 0, dp(10));
         card.addView(hint);
         linkField = ui.field("https://youtu.be/\u2026", "", false, 1);
@@ -220,6 +220,13 @@ final class Transcriber {
             @Override public void run() { fetch(); }
         }), gp);
         card.addView(btns);
+        View pick = ui.button("Pick a video from my phone", false, new Runnable() {
+            @Override public void run() { pickFile(); }
+        });
+        LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        pp.topMargin = dp(8);
+        card.addView(pick, pp);
+        speechSettings(card);
 
         LinearLayout st = ui.row();
         st.setPadding(dp(2), dp(4), 0, dp(4));
@@ -255,12 +262,12 @@ final class Transcriber {
         String link = linkField.getText().toString();
         final String id = videoIdOf(link);
         if (id == null) {
-            if (link.toLowerCase(Locale.US).contains("facebook.com") || link.toLowerCase(Locale.US).contains("fb.watch")
-                    || link.toLowerCase(Locale.US).contains("tiktok.com")) {
-                setStatus(false, "Facebook and TikTok don\u2019t share their captions, so only YouTube links work for now.");
-            } else {
-                setStatus(false, link.trim().isEmpty() ? "Paste a YouTube link first." : "That doesn\u2019t look like a YouTube link.");
-            }
+            String l = link.trim();
+            if (l.isEmpty()) { setStatus(false, "Paste a video link first."); return; }
+            Matcher m = Pattern.compile("https?://\\S+").matcher(l);   // shared text often has words around the link
+            if (m.find()) l = m.group();
+            else if (l.contains(" ") || !l.contains(".")) { setStatus(false, "That doesn\u2019t look like a link."); return; }
+            transcribeLink(l);
             return;
         }
         videoId = id;
@@ -298,12 +305,220 @@ final class Transcriber {
                         @Override public void run() {
                             if (req != busy) return;
                             setStatus(false, friendly(e));
-                            if (!(e instanceof java.net.UnknownHostException)) offerViewer(id);
+                            if (!(e instanceof java.net.UnknownHostException)) { offerPick(); offerViewer(id); }
                         }
                     });
                 }
             }
         }).start();
+    }
+
+    // ------------------------------------------------------------------
+    // Speech to text (any site, or a video on the phone)
+    // ------------------------------------------------------------------
+
+    private String sourceLabel = "";   // where an audio transcript came from, for history
+
+    private void speechSettings(final LinearLayout card) {
+        final LinearLayout box = new LinearLayout(act);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(0, dp(14), 0, 0);
+        card.addView(box);
+        fillSpeechSettings(box);
+    }
+
+    private void fillSpeechSettings(final LinearLayout box) {
+        box.removeAllViews();
+        boolean has = !AudioTranscribe.key(act).isEmpty();
+        LinearLayout r = ui.row();
+        r.addView(ui.text("Other sites & phone videos: ElevenLabs", 12.5f, Page.MUTED, false),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView k = ui.text(has ? "Key \u2713 \u00B7 Change" : "Add key", 12.5f, has ? 0xFF86EFAC : Page.LAVENDER, true);
+        k.setPadding(dp(8), dp(6), 0, dp(6));
+        k.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { askKey(new Runnable() { @Override public void run() { fillSpeechSettings(box); } }); }
+        });
+        r.addView(k);
+        box.addView(r);
+        LinearLayout langs = ui.row();
+        langs.addView(ui.text("Spoken in  ", 12.5f, Page.MUTED, false));
+        String cur = AudioTranscribe.language(act);
+        String[][] opts = {{"", "Auto"}, {"tgl", "Tagalog"}, {"eng", "English"}};
+        for (final String[] o : opts) {
+            langs.addView(chip(o[1], cur.equals(o[0]), new Runnable() {
+                @Override public void run() { AudioTranscribe.setLanguage(act, o[0]); fillSpeechSettings(box); }
+            }));
+        }
+        langs.setPadding(0, dp(4), 0, 0);
+        box.addView(langs);
+    }
+
+    /** Asks for the ElevenLabs API key, then runs next. */
+    private void askKey(final Runnable next) {
+        final EditText f = ui.field("Paste your ElevenLabs API key", AudioTranscribe.key(act), false, 1);
+        f.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+        LinearLayout box = new LinearLayout(act);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(20), dp(6), dp(20), 0);
+        TextView how = new TextView(act);
+        how.setText("Get it at elevenlabs.io \u2192 your profile \u2192 API keys \u2192 Create (allow Speech to Text). "
+                + "The free plan includes some minutes each month. The key stays on this phone and isn\u2019t put in backups.");
+        how.setTextSize(13);
+        how.setPadding(0, 0, 0, dp(10));
+        box.addView(how);
+        box.addView(f);
+        new AlertDialog.Builder(act)
+                .setTitle("ElevenLabs key")
+                .setView(box)
+                .setPositiveButton("Save", new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int w) {
+                        AudioTranscribe.setKey(act, f.getText().toString());
+                        if (next != null) next.run();
+                    }
+                })
+                .setNeutralButton("Open ElevenLabs", new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int w) {
+                        try {
+                            act.startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://elevenlabs.io/app/settings/api-keys")));
+                        } catch (Exception e) { ui.toast("No browser found"); }
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private interface Job { AudioTranscribe.Result run(AudioTranscribe.Progress p) throws Exception; }
+
+    private void transcribeLink(final String link) {
+        if (AudioTranscribe.key(act).isEmpty()) {
+            askKey(new Runnable() {
+                @Override public void run() { if (!AudioTranscribe.key(act).isEmpty()) { rebuildSettings(); transcribeLink(link); } }
+            });
+            return;
+        }
+        String host = android.net.Uri.parse(link.startsWith("http") ? link : "https://" + link).getHost();
+        final String site = host == null ? "" : host.replaceFirst("^(www|m|web|mobile|vm|vt)\\.", "");
+        runJob(site, link, new Job() {
+            @Override public AudioTranscribe.Result run(AudioTranscribe.Progress p) throws Exception {
+                return AudioTranscribe.fromLink(act, link, p);
+            }
+        });
+    }
+
+    /** A video picked in the app or shared to Nodieu from the gallery or another app. */
+    void transcribeFile(final android.net.Uri uri) {
+        if (panel == null) build();
+        if (AudioTranscribe.key(act).isEmpty()) {
+            askKey(new Runnable() {
+                @Override public void run() { if (!AudioTranscribe.key(act).isEmpty()) { rebuildSettings(); transcribeFile(uri); } }
+            });
+            return;
+        }
+        final String name = fileName(uri);
+        runJob("From your phone", name, new Job() {
+            @Override public AudioTranscribe.Result run(AudioTranscribe.Progress p) throws Exception {
+                AudioTranscribe.Result r = AudioTranscribe.fromVideo(act, uri, null, p);
+                if (r.title.isEmpty()) r.title = name;
+                return r;
+            }
+        });
+    }
+
+    private void rebuildSettings() {
+        String keep = linkField.getText().toString();
+        buildBody();
+        linkField.setText(keep);
+    }
+
+    private void pickFile() {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("video/*");
+        i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"video/*", "audio/*"});
+        app.startForResult(i, new App.Result() {
+            @Override public void onResult(Intent data) {
+                if (data != null && data.getData() != null) transcribeFile(data.getData());
+            }
+        });
+    }
+
+    private String fileName(android.net.Uri uri) {
+        String n = null;
+        try {
+            android.database.Cursor c = act.getContentResolver().query(uri, new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null);
+            if (c != null) {
+                if (c.moveToFirst()) n = c.getString(0);
+                c.close();
+            }
+        } catch (Exception ignored) { }
+        if (n == null) n = uri.getLastPathSegment();
+        if (n == null) n = "Video";
+        int dot = n.lastIndexOf('.');
+        return dot > 0 ? n.substring(0, dot) : n;
+    }
+
+    private void runJob(final String site, final String source, final Job job) {
+        videoId = null;
+        tracks = new ArrayList<Track>();
+        translateTo = "";
+        resultBox.removeAllViews();
+        setStatus(true, "Starting\u2026");
+        final int req = ++busy;
+        final AudioTranscribe.Progress progress = new AudioTranscribe.Progress() {
+            @Override public void update(final String message) {
+                main.post(new Runnable() {
+                    @Override public void run() { if (req == busy) setStatus(true, message); }
+                });
+            }
+        };
+        new Thread(new Runnable() {
+            @Override public void run() {
+                try {
+                    final AudioTranscribe.Result r = job.run(progress);
+                    if (r.lines.isEmpty()) throw new Exception("No speech was found in this video.");
+                    main.post(new Runnable() {
+                        @Override public void run() {
+                            if (req != busy) return;
+                            videoTitle = r.title.isEmpty() ? site + " video" : r.title;
+                            channel = site + (r.language.isEmpty() ? "" : "  \u00B7  " + langName(r.language));
+                            lines = r.lines;
+                            sourceLabel = source;
+                            setStatus(false, "");
+                            showResult();
+                            saveHistory();
+                        }
+                    });
+                } catch (final Exception e) {
+                    main.post(new Runnable() {
+                        @Override public void run() {
+                            if (req != busy) return;
+                            setStatus(false, friendly(e));
+                            if (e instanceof AudioTranscribe.NoVideo) offerPick();
+                        }
+                    });
+                }
+            }
+        }).start();
+    }
+
+    private static String langName(String code) {
+        String c = code.toLowerCase(Locale.US);
+        if (c.startsWith("tgl") || c.startsWith("fil") || c.equals("tl")) return "Tagalog";
+        if (c.startsWith("en")) return "English";
+        try { return new Locale(c).getDisplayLanguage(Locale.US); } catch (Exception e) { return code; }
+    }
+
+    /** When a site keeps its video private: download it in that app, then pick it here. */
+    private void offerPick() {
+        LinearLayout c = ui.card(resultBox);
+        c.addView(ui.text("Use the downloaded video", 14, Page.TEXT, true));
+        TextView t = ui.text("Save the video to your phone (in Facebook: \u22EF \u2192 Save video / Download; in TikTok: Share \u2192 Save video), "
+                + "then pick it here. Nodieu takes out the audio and turns the speech into text.", 12.5f, Page.MUTED, false);
+        t.setPadding(0, dp(2), 0, dp(10));
+        c.addView(t);
+        c.addView(ui.button("Pick the video", true, new Runnable() {
+            @Override public void run() { pickFile(); }
+        }));
     }
 
     /** When the app can't read the captions itself: open the video's YouTube page inside Nodieu. */
@@ -562,7 +777,7 @@ final class Transcriber {
             resultBox.addView(hs);
         }
         // Translation chips (YouTube's own machine translation)
-        if (tracks.get(trackIndex).translatable) {
+        if (!tracks.isEmpty() && tracks.get(trackIndex).translatable) {
             ui.section(resultBox, "Translate (by YouTube)");
             LinearLayout chips = ui.row();
             String[][] opts = {{"", "Original"}, {"fil", "Tagalog"}, {"en", "English"}};
@@ -765,16 +980,48 @@ final class Transcriber {
             JSONArray old = history();
             JSONArray out = new JSONArray();
             JSONObject o = new JSONObject();
-            o.put("id", videoId);
+            String hid = videoId != null ? videoId : "a" + (sourceLabel + videoTitle).hashCode();
+            o.put("id", hid);
+            if (videoId == null) {
+                o.put("audio", true);
+                JSONArray ls = new JSONArray();
+                for (Line l : lines) ls.put(new JSONArray().put(l.start).put(l.dur).put(l.text));
+                o.put("lines", ls);
+            }
             o.put("title", videoTitle);
             o.put("channel", channel);
             o.put("at", System.currentTimeMillis());
             out.put(o);
             for (int i = 0; i < old.length() && out.length() < 20; i++) {
-                if (!videoId.equals(old.getJSONObject(i).optString("id"))) out.put(old.getJSONObject(i));
+                if (!hid.equals(old.getJSONObject(i).optString("id"))) out.put(old.getJSONObject(i));
             }
             prefs().edit().putString("list", out.toString()).apply();
         } catch (Exception ignored) { }
+    }
+
+    /** Shows a saved speech-to-text transcript again (no new ElevenLabs minutes used). */
+    private void showSaved(JSONObject o) {
+        busy++;
+        videoId = null;
+        tracks = new ArrayList<Track>();
+        translateTo = "";
+        videoTitle = o.optString("title");
+        channel = o.optString("channel");
+        sourceLabel = "";
+        lines = new ArrayList<Line>();
+        JSONArray ls = o.optJSONArray("lines");
+        for (int i = 0; ls != null && i < ls.length(); i++) {
+            JSONArray a = ls.optJSONArray(i);
+            if (a == null) continue;
+            Line l = new Line();
+            l.start = a.optDouble(0, 0);
+            l.dur = a.optDouble(1, 0);
+            l.text = a.optString(2);
+            lines.add(l);
+        }
+        setStatus(false, "");
+        showResult();
+        if (panel != null) ((ScrollView) body.getParent()).smoothScrollTo(0, resultBox.getTop());
     }
 
     private void buildHistory() {
@@ -793,6 +1040,7 @@ final class Transcriber {
             r.addView(ui.text((ch.isEmpty() ? "" : ch + "  \u00B7  ") + DateFormat.format("MMM d", o.optLong("at")), 12, Page.MUTED, false));
             r.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
+                    if (o.optBoolean("audio")) { showSaved(o); return; }
                     linkField.setText("https://youtu.be/" + o.optString("id"));
                     fetch();
                 }

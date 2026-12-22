@@ -459,7 +459,23 @@ public class MainActivity extends Activity implements App {
         if (intent == null || intent.getAction() == null) return;
         if (Intent.ACTION_SEND.equals(intent.getAction())) {
             final String text = intent.getStringExtra(Intent.EXTRA_TEXT);
+            final Uri stream = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+            String type = intent.getType() == null ? "" : intent.getType();
             intent.setAction(null);
+            if (stream != null && (type.startsWith("video/") || type.startsWith("audio/"))) {
+                main.postDelayed(new Runnable() {
+                    @Override public void run() {
+                        if (isFinishing()) return;
+                        AppLock.whenUnlocked(new Runnable() {
+                            @Override public void run() {
+                                if (currentFolder != null) goHome();
+                                transcriber.transcribeFile(stream);
+                            }
+                        });
+                    }
+                }, 350);
+                return;
+            }
             if (text == null) return;
             main.postDelayed(new Runnable() {
                 @Override public void run() {
