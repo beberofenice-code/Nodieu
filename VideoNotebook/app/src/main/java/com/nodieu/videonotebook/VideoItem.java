@@ -26,6 +26,32 @@ public class VideoItem {
     /** Platforms this video is already uploaded to, with the date it was ticked (millis). */
     public Map<String, Long> postedOn = new LinkedHashMap<String, Long>();
 
+    // ---- Nodieu 2.0 ----
+    /** Production stages. Posted is the same as published. */
+    public static final String[] STAGES = {"Script", "Translate", "Record dub", "Edit", "Thumbnail", "Ready", "Posted"};
+    public static final int STAGE_READY = 5, STAGE_POSTED = 6;
+    /** 0..5 while working on it. Videos from before 2.0 start as Ready. */
+    public int stage = STAGE_READY;
+    public String script = "", translation = "";
+    public String ytTitle = "", ytDesc = "", ytTags = "", fbCaption = "";
+    /** Episode number; 0 = use the position in the folder. */
+    public int episode;
+    /** Poster frame time in ms; 0 = the default frame. */
+    public long posterMs;
+    /** Growth numbers per platform: {views, likes, comments, updatedAt}. */
+    public Map<String, long[]> metrics = new LinkedHashMap<String, long[]>();
+    /** When it was moved to the trash (only for videos in the trash). */
+    public long trashedAt;
+
+    /** The stage shown on the board: published videos are always Posted. */
+    public int effectiveStage() { return published ? STAGE_POSTED : Math.max(0, Math.min(stage, STAGE_READY)); }
+
+    public long totalViews() {
+        long n = 0;
+        for (long[] m : metrics.values()) n += m[0];
+        return n;
+    }
+
     public JSONObject toJson() throws JSONException {
         JSONObject o = new JSONObject();
         o.put("id", id);
@@ -42,6 +68,23 @@ public class VideoItem {
         JSONObject posted = new JSONObject();
         for (Map.Entry<String, Long> e : postedOn.entrySet()) posted.put(e.getKey(), e.getValue());
         o.put("postedOn", posted);
+        o.put("stage", stage);
+        o.put("script", script);
+        o.put("translation", translation);
+        o.put("ytTitle", ytTitle);
+        o.put("ytDesc", ytDesc);
+        o.put("ytTags", ytTags);
+        o.put("fbCaption", fbCaption);
+        o.put("episode", episode);
+        o.put("posterMs", posterMs);
+        o.put("trashedAt", trashedAt);
+        JSONObject m = new JSONObject();
+        for (Map.Entry<String, long[]> e : metrics.entrySet()) {
+            org.json.JSONArray a = new org.json.JSONArray();
+            for (long x : e.getValue()) a.put(x);
+            m.put(e.getKey(), a);
+        }
+        o.put("metrics", m);
         return o;
     }
 
@@ -64,6 +107,28 @@ public class VideoItem {
             while (keys.hasNext()) {
                 String k = keys.next();
                 v.postedOn.put(k, posted.optLong(k));
+            }
+        }
+        v.stage = o.optInt("stage", STAGE_READY);
+        v.script = o.optString("script", "");
+        v.translation = o.optString("translation", "");
+        v.ytTitle = o.optString("ytTitle", "");
+        v.ytDesc = o.optString("ytDesc", "");
+        v.ytTags = o.optString("ytTags", "");
+        v.fbCaption = o.optString("fbCaption", "");
+        v.episode = o.optInt("episode", 0);
+        v.posterMs = o.optLong("posterMs", 0);
+        v.trashedAt = o.optLong("trashedAt", 0);
+        JSONObject m = o.optJSONObject("metrics");
+        if (m != null) {
+            Iterator<String> keys = m.keys();
+            while (keys.hasNext()) {
+                String k = keys.next();
+                org.json.JSONArray a = m.optJSONArray(k);
+                if (a == null) continue;
+                long[] vals = new long[4];
+                for (int i = 0; i < 4 && i < a.length(); i++) vals[i] = a.optLong(i);
+                v.metrics.put(k, vals);
             }
         }
         return v;

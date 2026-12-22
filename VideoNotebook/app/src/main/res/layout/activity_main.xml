@@ -182,6 +182,17 @@
                 android:textSize="21sp"
                 android:textStyle="bold" />
             <ImageButton
+                android:id="@+id/boardBtn"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/ripple_round"
+                android:contentDescription="Production board"
+                android:padding="11dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_board"
+                android:tint="@color/text"
+                android:visibility="gone" />
+            <ImageButton
                 android:id="@+id/searchBtn"
                 android:layout_width="44dp"
                 android:layout_height="44dp"
@@ -211,6 +222,17 @@
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_sort"
                 android:tint="@color/text" />
+            <ImageButton
+                android:id="@+id/calBtn"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/ripple_round"
+                android:contentDescription="Calendar"
+                android:padding="11dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_calendar"
+                android:tint="@color/text"
+                android:visibility="gone" />
             <ImageButton
                 android:id="@+id/moreBtn"
                 android:layout_width="44dp"

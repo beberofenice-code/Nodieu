@@ -56,6 +56,27 @@ public class VideoStore {
         return list;
     }
 
+    public List<VideoItem> loadTrash() {
+        List<VideoItem> list = new ArrayList<VideoItem>();
+        try {
+            JSONArray arr = new JSONArray(prefs.getString("trash", "[]"));
+            for (int i = 0; i < arr.length(); i++) list.add(VideoItem.fromJson(arr.getJSONObject(i)));
+        } catch (JSONException e) {
+            // Corrupt trash: start empty.
+        }
+        return list;
+    }
+
+    public void saveTrash(List<VideoItem> list) {
+        JSONArray arr = new JSONArray();
+        try {
+            for (VideoItem v : list) arr.put(v.toJson());
+        } catch (JSONException e) {
+            return;
+        }
+        prefs.edit().putString("trash", arr.toString()).apply();
+    }
+
     public void saveFolders(List<Folder> list) {
         JSONArray arr = new JSONArray();
         try {

@@ -159,6 +159,129 @@ final class HomeViews {
     }
 
     // ------------------------------------------------------------------
+    // Week strip (Mon..Sun with planned / posted dots)
+    // ------------------------------------------------------------------
+
+    interface DayTap { void onDay(long dayStart); }
+
+    static View weekStrip(Activity a, long[] days, int[] planned, int[] posted, int todayIndex, final DayTap onTap) {
+        LinearLayout card = horizontal(a);
+        card.setPadding(dp(a, 8), dp(a, 12), dp(a, 8), dp(a, 10));
+        card.setBackground(glass(a, 0, 22));
+        String[] names = {"M", "T", "W", "T", "F", "S", "S"};
+        for (int i = 0; i < 7; i++) {
+            final long day = days[i];
+            LinearLayout col = vertical(a);
+            col.setGravity(Gravity.CENTER_HORIZONTAL);
+            col.addView(text(a, names[i], 11, MUTED, false));
+            Calendar c = Calendar.getInstance();
+            c.setTimeInMillis(day);
+            TextView n = text(a, String.valueOf(c.get(Calendar.DAY_OF_MONTH)), 14, TEXT, i == todayIndex);
+            n.setGravity(Gravity.CENTER);
+            GradientDrawable g = new GradientDrawable();
+            g.setShape(GradientDrawable.OVAL);
+            g.setColor(i == todayIndex ? 0xFF8B5CF6 : 0);
+            n.setBackground(g);
+            LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(dp(a, 32), dp(a, 32));
+            np.topMargin = dp(a, 4);
+            col.addView(n, np);
+            LinearLayout dots = horizontal(a);
+            dots.setGravity(Gravity.CENTER);
+            if (planned[i] > 0) dots.addView(dot(a, 0xFFC4B5FD, 0));
+            if (posted[i] > 0) dots.addView(dot(a, 0xFF34D399, planned[i] > 0 ? dp(a, 3) : 0));
+            LinearLayout.LayoutParams dp2 = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(a, 10));
+            dp2.topMargin = dp(a, 4);
+            col.addView(dots, dp2);
+            col.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { onTap.onDay(day); }
+            });
+            col.setContentDescription(planned[i] + " planned, " + posted[i] + " posted");
+            card.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        }
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(a, 12);
+        card.setLayoutParams(lp);
+        return card;
+    }
+
+    private static View dot(Activity a, int color, int left) {
+        View d = new View(a);
+        GradientDrawable g = new GradientDrawable();
+        g.setShape(GradientDrawable.OVAL);
+        g.setColor(color);
+        d.setBackground(g);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(a, 6), dp(a, 6));
+        lp.leftMargin = left;
+        d.setLayoutParams(lp);
+        return d;
+    }
+
+    // ------------------------------------------------------------------
+    // Production pipeline (how many videos are in each stage)
+    // ------------------------------------------------------------------
+
+    static View pipeline(Activity a, int[] counts, final Runnable onTap) {
+        LinearLayout card = vertical(a);
+        card.setPadding(dp(a, 16), dp(a, 14), dp(a, 12), dp(a, 14));
+        card.setBackground(glass(a, 0xFF22D3EE, 22));
+        card.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { onTap.run(); }
+        });
+        LinearLayout top = horizontal(a);
+        TextView t = text(a, "Production", 15, TEXT, true);
+        top.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        top.addView(text(a, "Open board", 12.5f, LAVENDER, true));
+        ImageView chev = new ImageView(a);
+        chev.setImageResource(R.drawable.ic_chevron);
+        chev.setColorFilter(LAVENDER);
+        top.addView(chev, new LinearLayout.LayoutParams(dp(a, 18), dp(a, 18)));
+        card.addView(top);
+
+        // A segmented bar: one colored piece per stage, sized by its count.
+        int total = 0;
+        for (int i = 0; i < 6; i++) total += counts[i];
+        int[] colors = {0xFF60A5FA, 0xFF22D3EE, 0xFFF472B6, 0xFFF59E0B, 0xFFA78BFA, 0xFF8B5CF6};
+        LinearLayout bar = horizontal(a);
+        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(a, 8));
+        bp.topMargin = dp(a, 12);
+        bp.rightMargin = dp(a, 4);
+        GradientDrawable track = new GradientDrawable();
+        track.setColor(0x1FFFFFFF);
+        track.setCornerRadius(dp(a, 4));
+        bar.setBackground(track);
+        bar.setClipToOutline(true);
+        for (int i = 0; i < 6 && total > 0; i++) {
+            if (counts[i] == 0) continue;
+            View seg = new View(a);
+            seg.setBackgroundColor(colors[i]);
+            bar.addView(seg, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, counts[i]));
+        }
+        card.addView(bar, bp);
+
+        LinearLayout legend = horizontal(a);
+        legend.setPadding(0, dp(a, 10), 0, 0);
+        int shown = 0;
+        for (int i = 0; i < 6; i++) {
+            if (counts[i] == 0) continue;
+            if (shown++ >= 3) {
+                int rest = 0;
+                for (int k = i; k < 6; k++) rest += counts[k];
+                legend.addView(text(a, "  +" + rest + " more", 11.5f, MUTED, false));
+                break;
+            }
+            legend.addView(dot(a, colors[i], shown == 1 ? 0 : dp(a, 10)));
+            TextView l = text(a, " " + VideoItem.STAGES[i] + " " + counts[i], 11.5f, 0xFFE4DEFF, false);
+            legend.addView(l);
+        }
+        if (total == 0) legend.addView(text(a, "Nothing in production \u2014 everything is posted", 12, MUTED, false));
+        card.addView(legend);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(a, 12);
+        card.setLayoutParams(lp);
+        return card;
+    }
+
+    // ------------------------------------------------------------------
     // Section title
     // ------------------------------------------------------------------
 

@@ -71,7 +71,7 @@ import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class MainActivity extends Activity {
+public class MainActivity extends Activity implements App {
 
     private static final int REQ_PICK = 1, REQ_BACKUP = 2, REQ_RESTORE = 3;
     static final String ACTION_CODE_BOX = "com.nodieu.videonotebook.CODE_BOX";
@@ -127,6 +127,14 @@ public class MainActivity extends Activity {
     private SphereMenu sphereMenu;
     private View moreBtn;
     private LinearLayout homeHero;
+    private View calBtn, boardBtn;
+    private List<VideoItem> trash = new ArrayList<VideoItem>();
+    private boolean showArchived;
+    private App.Result pendingResult;
+    private static final int REQ_GENERIC = 50;
+    private final Runnable widgetUpdate = new Runnable() {
+        @Override public void run() { NodieuWidget.update(MainActivity.this); }
+    };
 
     // Detail sheet currently open (if any) and how to redraw it after a change.
     private Dialog sheet;
@@ -238,6 +246,21 @@ public class MainActivity extends Activity {
         });
         Reminders.ensureChannel(this);
         Reminders.schedule(this);
+        calBtn = findViewById(R.id.calBtn);
+        boardBtn = findViewById(R.id.boardBtn);
+        calBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { CalendarPage.open(MainActivity.this, System.currentTimeMillis()); }
+        });
+        boardBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { Board.open(MainActivity.this, currentFolder); }
+        });
+        // Trash: videos removed more than 30 days ago are let go for good.
+        trash = store.loadTrash();
+        boolean purged = false;
+        for (VideoItem t : new ArrayList<VideoItem>(trash)) {
+            if (System.currentTimeMillis() - t.trashedAt > 30L * 86400000L) { trash.remove(t); releaseAccess(t); purged = true; }
+        }
+        if (purged) store.saveTrash(trash);
         backBtn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { goHome(); }
         });
@@ -344,7 +367,10 @@ public class MainActivity extends Activity {
             }
         });
         findViewById(R.id.searchBtn).setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { toggleSearch(searchRow.getVisibility() != View.VISIBLE); }
+            @Override public void onClick(View v) {
+                if (currentFolder == null) Extras.search(MainActivity.this);
+                else toggleSearch(searchRow.getVisibility() != View.VISIBLE);
+            }
         });
         findViewById(R.id.searchClose).setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { toggleSearch(false); }
@@ -369,6 +395,15 @@ public class MainActivity extends Activity {
 
         setViewMode(viewMode, false);
         handleShortcut(getIntent());
+        main.postDelayed(new Runnable() {
+            @Override public void run() {
+                if (isFinishing()) return;
+                AppLock.whenUnlocked(new Runnable() {
+                    @Override public void run() { Extras.tourIfNew(MainActivity.this); }
+                });
+            }
+        }, 600);
+        NodieuWidget.update(this);
         showScreen(false);
         setTab(tab, false);
 
@@ -421,7 +456,7 @@ public class MainActivity extends Activity {
     /** Opens the first folder that still has a video to post, with that video's quick panel. */
     private void openUpNext() {
         List<String> ids = new ArrayList<String>();
-        for (Folder f : folders) ids.add(f.id);
+        for (Folder f : folders) if (!f.archived) ids.add(f.id);
         ids.add("");
         for (String id : ids) {
             final VideoItem v = nextUp(id);
@@ -444,8 +479,13 @@ public class MainActivity extends Activity {
         pm.getMenu().add(0, 1, 0, "Statistics");
         pm.getMenu().add(0, 2, 1, "Daily reminder…");
         pm.getMenu().add(0, 3, 2, "App lock…");
-        pm.getMenu().add(0, 4, 3, "Back up to a file");
-        pm.getMenu().add(0, 5, 4, "Restore from a backup");
+        pm.getMenu().add(0, 6, 3, "Production board");
+        pm.getMenu().add(0, 7, 4, "Calendar");
+        pm.getMenu().add(0, 8, 5, "Trash" + (trash.isEmpty() ? "" : " (" + trash.size() + ")"));
+        pm.getMenu().add(0, 9, 6, "Sounds: " + (Extras.sounds(this) ? "On" : "Off"));
+        pm.getMenu().add(0, 10, 7, "Welcome tour");
+        pm.getMenu().add(0, 4, 8, "Back up to a file");
+        pm.getMenu().add(0, 5, 9, "Restore from a backup");
         pm.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
             @Override public boolean onMenuItemClick(MenuItem item) {
                 switch (item.getItemId()) {
@@ -454,6 +494,14 @@ public class MainActivity extends Activity {
                     case 3: AppLock.showSettings(MainActivity.this); return true;
                     case 4: startBackup(); return true;
                     case 5: startRestore(); return true;
+                    case 6: Board.open(MainActivity.this, null); return true;
+                    case 7: CalendarPage.open(MainActivity.this, System.currentTimeMillis()); return true;
+                    case 8: Extras.trash(MainActivity.this, trashOps); return true;
+                    case 9:
+                        Extras.setSounds(MainActivity.this, !Extras.sounds(MainActivity.this));
+                        showSnack("Sounds " + (Extras.sounds(MainActivity.this) ? "on" : "off"), null, null);
+                        return true;
+                    case 10: Extras.tour(MainActivity.this); return true;
                 }
                 return false;
             }
@@ -575,6 +623,42 @@ public class MainActivity extends Activity {
             try { if (in != null) in.close(); } catch (Exception ignored) { }
         }
     }
+
+    // =====================================================================
+    // App: what the 2.0 screens use
+    // =====================================================================
+
+    @Override public Activity activity() { return this; }
+    @Override public List<VideoItem> videos() { return videos; }
+    @Override public List<Folder> folders() { return folders; }
+    @Override public Folder folder(String id) { return findFolder(id); }
+    @Override public String folderName(String id) { return folderNameOf(id); }
+    @Override public List<VideoItem> inFolder(String folderId) { return videosInFolder(folderId); }
+    @Override public void saveAll() { store.saveFolders(folders); save(); }
+    @Override public void persist() { store.save(videos); scheduleWidgetUpdate(); }
+    @Override public void openVideo(final VideoItem v) {
+        String id = v.folderId == null ? "" : v.folderId;
+        if (!id.equals(currentFolder)) openFolder(id);
+        main.postDelayed(new Runnable() {
+            @Override public void run() { if (!isFinishing()) openQuickSheet(v); }
+        }, 250);
+    }
+    @Override public void openFolder(String folderId) { openFolderScreen(folderId); }
+    @Override public void clearPoster(VideoItem v) {
+        thumbs.remove(v.uri);
+        thumbs.remove(v.uri + "#" + v.posterMs);
+        thumbFailed.remove(v.uri + "#" + v.posterMs);
+    }
+    @Override public void startForResult(Intent i, App.Result r) {
+        pendingResult = r;
+        try {
+            startActivityForResult(i, REQ_GENERIC);
+        } catch (ActivityNotFoundException e) {
+            pendingResult = null;
+            toast("No app found for this on your phone.");
+        }
+    }
+    @Override public void snack(String message) { showSnack(message, null, null); }
 
     @Override
     protected void onDestroy() {
@@ -842,6 +926,12 @@ public class MainActivity extends Activity {
     private void save() {
         store.save(videos);
         refresh();
+        scheduleWidgetUpdate();
+    }
+
+    private void scheduleWidgetUpdate() {
+        main.removeCallbacks(widgetUpdate);
+        main.postDelayed(widgetUpdate, 800);
     }
 
     // =====================================================================
@@ -864,6 +954,12 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_GENERIC) {
+            App.Result r = pendingResult;
+            pendingResult = null;
+            if (r != null && resultCode == RESULT_OK) r.onResult(data);
+            return;
+        }
         if (resultCode != RESULT_OK || data == null) return;
         if (requestCode == REQ_BACKUP && data.getData() != null) { writeBackup(data.getData()); return; }
         if (requestCode == REQ_RESTORE && data.getData() != null) { readBackup(data.getData()); return; }
@@ -943,6 +1039,7 @@ public class MainActivity extends Activity {
         v.folderId = currentFolder == null ? "" : currentFolder;
         v.sizeBytes = size;
         v.createdAt = System.currentTimeMillis();
+        v.stage = 0;
         return v;
     }
 
@@ -1105,10 +1202,27 @@ public class MainActivity extends Activity {
     // Actions (shared by the detail sheet and the quick menu)
     // =====================================================================
 
-    private void setPublished(VideoItem v, boolean on) {
-        if (on && !v.published) v.publishedAt = System.currentTimeMillis();
-        if (!on) v.publishedAt = 0;
+    public void setPublished(final VideoItem v, boolean on) {
+        boolean newlyPublished = on && !v.published;
+        if (newlyPublished) v.publishedAt = System.currentTimeMillis();
+        if (!on) {
+            v.publishedAt = 0;
+            if (v.published) v.stage = VideoItem.STAGE_READY;
+        }
         v.published = on;
+        if (newlyPublished) {
+            Extras.publishFeedback(header);
+            // Celebrate when this finishes a whole folder.
+            main.post(new Runnable() {
+                @Override public void run() {
+                    List<VideoItem> list = videosInFolder(v.folderId);
+                    if (list.isEmpty() || !list.contains(v)) return;
+                    for (VideoItem x : list) if (!x.published) return;
+                    Extras.confetti((FrameLayout) findViewById(R.id.root));
+                    toast("\uD83C\uDF89 " + folderName(v.folderId) + " is 100% published!");
+                }
+            });
+        }
     }
 
     private void togglePublished(final VideoItem v) {
@@ -1137,9 +1251,32 @@ public class MainActivity extends Activity {
                 save();
             }
         }, new Runnable() {
-            @Override public void run() { releaseAccess(v); }
+            @Override public void run() { moveToTrash(v); }
         });
     }
+
+    private void moveToTrash(VideoItem v) {
+        v.trashedAt = System.currentTimeMillis();
+        trash.add(0, v);
+        store.saveTrash(trash);
+    }
+
+    private final Extras.TrashOps trashOps = new Extras.TrashOps() {
+        @Override public List<VideoItem> trash() { return trash; }
+        @Override public void restore(VideoItem v) {
+            trash.remove(v);
+            v.trashedAt = 0;
+            if (v.folderId != null && !v.folderId.isEmpty() && findFolder(v.folderId) == null) v.folderId = "";
+            videos.add(v);
+            store.saveTrash(trash);
+            save();
+        }
+        @Override public void deleteForever(VideoItem v) {
+            trash.remove(v);
+            releaseAccess(v);
+            store.saveTrash(trash);
+        }
+    };
 
     private void confirmRemove(final VideoItem v) {
         new AlertDialog.Builder(this)
@@ -1325,6 +1462,9 @@ public class MainActivity extends Activity {
                         R.drawable.blue_action, muted, new Runnable() {
                             @Override public void run() { togglePublished(v); }
                         });
+                addActionStyled(actions, R.drawable.ic_studio, "Studio", R.drawable.blue_action, muted, new Runnable() {
+                    @Override public void run() { d.dismiss(); Studio.open(MainActivity.this, v); }
+                });
                 addActionStyled(actions, R.drawable.ic_play, "Details", R.drawable.blue_action, muted, new Runnable() {
                     @Override public void run() { d.dismiss(); openSheet(v); }
                 });
@@ -1445,6 +1585,9 @@ public class MainActivity extends Activity {
         });
 
         final View[] moveBtns = new View[2];
+        addAction(actions, R.drawable.ic_studio, "Studio", new Runnable() {
+            @Override public void run() { Studio.open(MainActivity.this, v); }
+        });
         addAction(actions, R.drawable.ic_edit, "Edit", new Runnable() {
             @Override public void run() { showEditDialog(v, false); }
         });
@@ -1590,7 +1733,7 @@ public class MainActivity extends Activity {
         return null;
     }
 
-    private String folderName(String id) {
+    private String folderNameOf(String id) {
         if (id == null || id.isEmpty()) return "Unsorted";
         Folder f = findFolder(id);
         return f == null ? "Unsorted" : f.name;
@@ -1599,9 +1742,10 @@ public class MainActivity extends Activity {
     private void saveFolders() {
         store.saveFolders(folders);
         refresh();
+        scheduleWidgetUpdate();
     }
 
-    private void openFolder(String id) {
+    private void openFolderScreen(String id) {
         currentFolder = id;
         ui.edit().putString("folder", id).apply();
         if (searchRow.getVisibility() == View.VISIBLE) toggleSearch(false);
@@ -1625,7 +1769,9 @@ public class MainActivity extends Activity {
         grid.setVisibility(atHome ? View.GONE : View.VISIBLE);
         bottomNav.setVisibility(atHome ? View.GONE : View.VISIBLE);
         backBtn.setVisibility(atHome ? View.GONE : View.VISIBLE);
-        searchBtn.setVisibility(atHome ? View.GONE : View.VISIBLE);
+        searchBtn.setVisibility(View.VISIBLE);
+        calBtn.setVisibility(atHome ? View.VISIBLE : View.GONE);
+        boardBtn.setVisibility(atHome ? View.GONE : View.VISIBLE);
         viewBtn.setVisibility(atHome ? View.GONE : View.VISIBLE);
         sortBtn.setVisibility(atHome ? View.GONE : View.VISIBLE);
         moreBtn.setVisibility(atHome ? View.VISIBLE : View.GONE);
@@ -1710,8 +1856,28 @@ public class MainActivity extends Activity {
                 });
         homeHero.addView(hero);
 
+        // This week, Monday to Sunday.
+        Calendar wk = Calendar.getInstance();
+        long todayStart = CalendarPage.startOfDay(wk.getTimeInMillis());
+        int todayIdx = CalendarPage.weekday(wk);
+        wk.setTimeInMillis(todayStart);
+        wk.add(Calendar.DAY_OF_MONTH, -todayIdx);
+        long[] days = new long[7];
+        int[] planned = new int[7], posted = new int[7];
+        for (int k = 0; k < 7; k++) {
+            days[k] = wk.getTimeInMillis();
+            for (VideoItem v : videos) {
+                if (v.published && CalendarPage.sameDay(v.publishedAt, days[k])) posted[k]++;
+                else if (!v.published && CalendarPage.sameDay(v.plannedAt, days[k])) planned[k]++;
+            }
+            wk.add(Calendar.DAY_OF_MONTH, 1);
+        }
+        homeHero.addView(HomeViews.weekStrip(this, days, planned, posted, todayIdx, new HomeViews.DayTap() {
+            @Override public void onDay(long day) { CalendarPage.open(MainActivity.this, day); }
+        }));
+
         List<String> ids = new ArrayList<String>();
-        for (Folder f : folders) ids.add(f.id);
+        for (Folder f : folders) if (!f.archived) ids.add(f.id);
         ids.add("");
         for (String id : ids) {
             VideoItem v = nextUp(id);
@@ -1722,6 +1888,17 @@ public class MainActivity extends Activity {
                 @Override public void run() { openUpNext(); }
             }));
             break;
+        }
+        int[] stageCounts = new int[7];
+        for (VideoItem v : videos) {
+            Folder fo = findFolder(v.folderId);
+            if (fo != null && fo.archived) continue;
+            stageCounts[v.effectiveStage()]++;
+        }
+        if (!videos.isEmpty()) {
+            homeHero.addView(HomeViews.pipeline(this, stageCounts, new Runnable() {
+                @Override public void run() { Board.open(MainActivity.this, null); }
+            }));
         }
         homeHero.addView(HomeViews.section(this, "Folders", folders.size(), new Runnable() {
             @Override public void run() { showFolderDialog(null); }
@@ -1750,7 +1927,12 @@ public class MainActivity extends Activity {
         buildHero();
 
         int i = 0;
-        for (final Folder f : folders) {
+        int archivedCount = 0;
+        for (Folder f : folders) if (f.archived) archivedCount++;
+        List<Folder> ordered = new ArrayList<Folder>();
+        for (Folder f : folders) if (!f.archived) ordered.add(f);
+        if (showArchived) for (Folder f : folders) if (f.archived) ordered.add(f);
+        for (final Folder f : ordered) {
             int total = 0, pub = 0;
             for (VideoItem v : videos) {
                 if (f.id.equals(v.folderId)) {
@@ -1762,7 +1944,8 @@ public class MainActivity extends Activity {
             int barRes = f.isGeography() ? R.drawable.bar_teal : f.isEnglish() ? R.drawable.bar_red : R.drawable.bar_blue;
             int typeColor = color(f.isGeography() ? R.color.geography : f.isEnglish() ? R.color.english : R.color.tagalog);
             View card = folderCard(tileRes, f.isGeography() ? R.drawable.ic_globe : R.drawable.ic_folder,
-                    typeColor, barRes, f.typeLabel(), f.name, total, pub, i++, nextUp(f.id));
+                    typeColor, barRes, f.archived ? "ARCHIVED \u00B7 " + f.typeLabel() : f.typeLabel(), f.name, total, pub, i++, nextUp(f.id));
+            if (f.archived) card.setAlpha(0.7f);
             card.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View b) { openFolder(f.id); }
             });
@@ -1785,6 +1968,18 @@ public class MainActivity extends Activity {
                 @Override public void onClick(View b) { openFolder(""); }
             });
         }
+        if (archivedCount > 0) {
+            TextView arch = new TextView(this);
+            arch.setText((showArchived ? "Hide archived" : "Show archived") + " (" + archivedCount + ")");
+            arch.setTextColor(color(R.color.home_muted));
+            arch.setTextSize(13.5f);
+            arch.setGravity(Gravity.CENTER);
+            arch.setPadding(0, dp(10), 0, dp(10));
+            arch.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View b) { showArchived = !showArchived; buildHome(); }
+            });
+            folderList.addView(arch);
+        }
     }
 
     private View folderCard(int tileRes, int icon, int typeColor, int barRes, String type, String name,
@@ -1804,8 +1999,11 @@ public class MainActivity extends Activity {
         PopupMenu pm = new PopupMenu(this, anchor, Gravity.END);
         pm.getMenu().add(0, 1, 0, "Open");
         pm.getMenu().add(0, 2, 1, "Rename / change type");
-        pm.getMenu().add(0, 4, 2, "Caption & hashtags");
-        pm.getMenu().add(0, 3, 3, "Delete folder");
+        pm.getMenu().add(0, 4, 2, "Captions & templates");
+        pm.getMenu().add(0, 5, 3, "Production board");
+        pm.getMenu().add(0, 6, 4, "Auto-schedule\u2026");
+        pm.getMenu().add(0, 7, 5, f.archived ? "Unarchive" : "Archive");
+        pm.getMenu().add(0, 3, 6, "Delete folder");
         pm.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
             @Override public boolean onMenuItemClick(MenuItem item) {
                 switch (item.getItemId()) {
@@ -1813,6 +2011,13 @@ public class MainActivity extends Activity {
                     case 2: showFolderDialog(f); return true;
                     case 3: confirmDeleteFolder(f); return true;
                     case 4: showCaptionDialog(f); return true;
+                    case 5: Board.open(MainActivity.this, f.id); return true;
+                    case 6: CalendarPage.autoSchedule(MainActivity.this, f, null); return true;
+                    case 7:
+                        f.archived = !f.archived;
+                        saveFolders();
+                        showSnack(f.archived ? "Archived \u201C" + f.name + "\u201D" : "Unarchived \u201C" + f.name + "\u201D", null, null);
+                        return true;
                 }
                 return false;
             }
@@ -1820,31 +2025,30 @@ public class MainActivity extends Activity {
         pm.show();
     }
 
-    /** The caption + hashtags that get copied when posting a video from this folder. */
+    /** Caption, hashtags and publishing-kit templates for a folder. */
     private void showCaptionDialog(final Folder f) {
-        final EditText field = new EditText(this);
-        field.setText(f.caption);
-        field.setHint("e.g. Bagong episode! ✨\n#TagalogDub #Animation");
-        field.setMinLines(4);
-        field.setGravity(Gravity.TOP | Gravity.START);
-        field.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
-                | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        FrameLayout box = new FrameLayout(this);
-        box.setPadding(dp(20), dp(4), dp(20), 0);
-        box.addView(field);
-        new AlertDialog.Builder(this)
-                .setTitle("Caption for “" + f.name + "”")
-                .setMessage("When you tap Post on a video in this folder, this text is copied. Just paste it in Facebook or YouTube. Use {title} for the video's title.")
-                .setView(box)
-                .setPositiveButton("Save", new DialogInterface.OnClickListener() {
-                    @Override public void onClick(DialogInterface d, int which) {
-                        f.caption = field.getText().toString().trim();
-                        saveFolders();
-                        showSnack(f.caption.isEmpty() ? "Caption removed" : "Caption saved", null, null);
-                    }
-                })
-                .setNegativeButton("Cancel", null)
-                .show();
+        final Page p = new Page(this, "Captions & templates", f.name, true);
+        p.body.addView(p.text("These fill each video's publishing kit (Studio \u2192 Fill from folder template). "
+                + "Use {title} for the video title, {n} for the episode number and {folder} for the folder name. "
+                + "The Facebook caption is also copied when you tap Post.", 13, Page.MUTED, false));
+        LinearLayout c = p.card(p.body);
+        ((LinearLayout.LayoutParams) c.getLayoutParams()).topMargin = dp(14);
+        p.labelled(c, "YouTube title", "Episode {n} \u2013 {title} | Tagalog Dub", f.titleTemplate, false, 100, false, new Page.Callback() {
+            @Override public void run(String s) { f.titleTemplate = s; }
+        });
+        p.labelled(c, "YouTube description", "Description template", f.descTemplate, true, 5000, false, new Page.Callback() {
+            @Override public void run(String s) { f.descTemplate = s; }
+        });
+        p.labelled(c, "Tags", "tagalog dub, animation, {folder}", f.tagsTemplate, false, 500, false, new Page.Callback() {
+            @Override public void run(String s) { f.tagsTemplate = s; }
+        });
+        p.labelled(c, "Facebook caption & hashtags", "Bagong episode! \u2728 #TagalogDub", f.caption, true, 0, false, new Page.Callback() {
+            @Override public void run(String s) { f.caption = s; }
+        });
+        p.onClose(new Runnable() {
+            @Override public void run() { saveFolders(); showSnack("Templates saved", null, null); }
+        });
+        p.show();
     }
 
     /** Create (f == null) or edit a folder: name + Tagalog Dub (blue) / English Dub (red). */
@@ -2221,7 +2425,10 @@ public class MainActivity extends Activity {
 
         Uri uri = Uri.parse(v.uri);
         Folder folder = findFolder(v.folderId);
-        String caption = folder == null || folder.caption == null ? "" : folder.caption.replace("{title}", v.title == null ? "" : v.title);
+        String caption = folder == null || folder.caption == null ? "" : folder.fill(folder.caption, v, Studio.episodeOf(this, v));
+        String pl = platform.toLowerCase(Locale.getDefault());
+        if (pl.contains("youtube") && !v.ytTitle.isEmpty()) caption = v.ytTitle;
+        else if (pl.contains("facebook") && !v.fbCaption.isEmpty()) caption = v.fbCaption;
         if (!caption.isEmpty()) {
             android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
             if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("Caption", caption));
@@ -2516,7 +2723,9 @@ public class MainActivity extends Activity {
     }
 
     private void loadThumb(final VideoItem v, final ImageView target) {
-        final String key = v.uri;
+        final String uriStr = v.uri;
+        final long at = v.posterMs > 0 ? v.posterMs * 1000 : 1000000;
+        final String key = v.posterMs > 0 ? v.uri + "#" + v.posterMs : v.uri;
         target.setTag(key);
         Bitmap cached = thumbs.get(key);
         if (cached != null) { target.setImageBitmap(cached); return; }
@@ -2528,8 +2737,8 @@ public class MainActivity extends Activity {
                 Bitmap bmp = null;
                 MediaMetadataRetriever r = new MediaMetadataRetriever();
                 try {
-                    r.setDataSource(ctx, Uri.parse(key));
-                    Bitmap frame = r.getFrameAtTime(1000000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
+                    r.setDataSource(ctx, Uri.parse(uriStr));
+                    Bitmap frame = r.getFrameAtTime(at, v.posterMs > 0 ? MediaMetadataRetriever.OPTION_CLOSEST : MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
                     if (frame != null) {
                         int w = 400;
                         int h = Math.max(1, frame.getHeight() * w / Math.max(1, frame.getWidth()));
@@ -2546,7 +2755,7 @@ public class MainActivity extends Activity {
                     @Override public void run() {
                         if (result != null) {
                             thumbs.put(key, result);
-                            aspect.put(key, result.getHeight() / (float) result.getWidth());
+                            aspect.put(uriStr, result.getHeight() / (float) result.getWidth());
                         } else {
                             thumbFailed.add(key);
                         }

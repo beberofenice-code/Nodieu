@@ -78,6 +78,7 @@ final class Stats {
         tiles.addView(tile(a, String.valueOf(thisWeek), "posts this week", 0xFF8B5CF6), weight(a, false));
         tiles.addView(tile(a, streak + (streak == 1 ? " day" : " days"), "posting streak", 0xFFF59E0B), weight(a, true));
         tiles.addView(tile(a, published + "/" + videos.size(), "published", 0xFF10B981), weight(a, true));
+        body.addView(goalCard(a, videos));
         body.addView(tiles);
 
         TextView bestLine = text(a, "Best streak: " + best + (best == 1 ? " day" : " days")
@@ -104,6 +105,158 @@ final class Stats {
             int col = f.isGeography() ? 0xFF14B8A6 : f.isEnglish() ? 0xFFEF4444 : 0xFF3B82F6;
             body.addView(barRow(a, f.name, pub + " of " + total + " published", total == 0 ? 0 : pub * 100 / total, col));
         }
+        growth(a, body, videos, folders);
+    }
+
+    // ------------------------------------------------------------------
+    // Monthly goal
+    // ------------------------------------------------------------------
+
+    static int postedThisMonth(List<VideoItem> videos) {
+        Calendar now = Calendar.getInstance();
+        int n = 0;
+        Calendar c = Calendar.getInstance();
+        for (VideoItem v : videos) {
+            if (!v.published || v.publishedAt <= 0) continue;
+            c.setTimeInMillis(v.publishedAt);
+            if (c.get(Calendar.YEAR) == now.get(Calendar.YEAR) && c.get(Calendar.MONTH) == now.get(Calendar.MONTH)) n++;
+        }
+        return n;
+    }
+
+    private static android.view.View goalCard(final Activity a, final List<VideoItem> videos) {
+        final android.content.SharedPreferences prefs = Extras.settings(a);
+        LinearLayout card = new LinearLayout(a);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setPadding(dp(a, 16), dp(a, 14), dp(a, 16), dp(a, 14));
+        card.setBackground(HomeViews.glass(a, 0xFF8B5CF6, 20));
+        final ProgressRing ring = new ProgressRing(a, 6, 13);
+        ring.setColors(0xFFC084FC, 0xFF22D3EE, 0xFFC084FC);
+        card.addView(ring, new LinearLayout.LayoutParams(dp(a, 60), dp(a, 60)));
+        LinearLayout words = new LinearLayout(a);
+        words.setOrientation(LinearLayout.VERTICAL);
+        final TextView t1 = text(a, "", 16, 0xFFFFFFFF, true);
+        final TextView t2 = text(a, "", 12.5f, 0xFFC4B5FD, false);
+        words.addView(t1);
+        words.addView(t2);
+        LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        wp.leftMargin = dp(a, 14);
+        card.addView(words, wp);
+        final Runnable paint = new Runnable() {
+            @Override public void run() {
+                int goal = prefs.getInt("goalMonth", 0);
+                int done = postedThisMonth(videos);
+                String month = android.text.format.DateFormat.format("MMMM", new java.util.Date()).toString();
+                if (goal <= 0) {
+                    t1.setText(month + ": " + done + " posted");
+                    t2.setText("Tap to set a monthly goal");
+                    ring.setProgress(0, false);
+                } else {
+                    t1.setText(month + " goal: " + done + " of " + goal);
+                    t2.setText(done >= goal ? "Goal reached \uD83C\uDF89" : (goal - done) + " more to go \u00B7 tap to change");
+                    ring.setProgress(Math.min(100, done * 100 / goal), true);
+                }
+            }
+        };
+        paint.run();
+        card.setOnClickListener(new android.view.View.OnClickListener() {
+            @Override public void onClick(android.view.View v) {
+                final android.widget.EditText e = new android.widget.EditText(a);
+                e.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+                int goal = prefs.getInt("goalMonth", 0);
+                if (goal > 0) e.setText(String.valueOf(goal));
+                e.setHint("e.g. 20");
+                android.widget.FrameLayout box = new android.widget.FrameLayout(a);
+                box.setPadding(dp(a, 22), dp(a, 4), dp(a, 22), 0);
+                box.addView(e);
+                new android.app.AlertDialog.Builder(a)
+                        .setTitle("Videos to post this month")
+                        .setView(box)
+                        .setPositiveButton("Save", new android.content.DialogInterface.OnClickListener() {
+                            @Override public void onClick(android.content.DialogInterface d, int w) {
+                                int g = 0;
+                                try { g = Integer.parseInt(e.getText().toString().trim()); } catch (NumberFormatException ignored) { }
+                                prefs.edit().putInt("goalMonth", Math.max(0, g)).apply();
+                                paint.run();
+                            }
+                        })
+                        .setNegativeButton("Cancel", null)
+                        .show();
+            }
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(a, 10);
+        card.setLayoutParams(lp);
+        return card;
+    }
+
+    // ------------------------------------------------------------------
+    // Growth (views, likes, comments entered after posting)
+    // ------------------------------------------------------------------
+
+    private static void growth(Activity a, LinearLayout body, List<VideoItem> videos, List<Folder> folders) {
+        long views = 0, likes = 0, comments = 0;
+        Map<String, Long> perPlatform = new LinkedHashMap<String, Long>();
+        for (VideoItem v : videos) {
+            for (Map.Entry<String, long[]> e : v.metrics.entrySet()) {
+                views += e.getValue()[0];
+                likes += e.getValue()[1];
+                comments += e.getValue()[2];
+                Long n = perPlatform.get(e.getKey());
+                perPlatform.put(e.getKey(), (n == null ? 0 : n) + e.getValue()[0]);
+            }
+        }
+        section(a, body, "Growth");
+        if (views + likes + comments == 0) {
+            body.addView(empty(a, "No numbers yet. After posting, open a video\u2019s Studio and add its views, likes and comments."));
+            return;
+        }
+        LinearLayout tiles = new LinearLayout(a);
+        tiles.setOrientation(LinearLayout.HORIZONTAL);
+        tiles.addView(tile(a, compact(views), "views", 0xFF22D3EE), weight(a, false));
+        tiles.addView(tile(a, compact(likes), "likes", 0xFFF472B6), weight(a, true));
+        tiles.addView(tile(a, compact(comments), "comments", 0xFFFBBF24), weight(a, true));
+        body.addView(tiles);
+
+        section(a, body, "Views per platform");
+        long max = 1;
+        for (long n : perPlatform.values()) max = Math.max(max, n);
+        for (Map.Entry<String, Long> e : perPlatform.entrySet()) {
+            body.addView(barRow(a, e.getKey(), compact(e.getValue()) + " views", (int) (e.getValue() * 100 / max), 0xFF22D3EE));
+        }
+
+        section(a, body, "Views per folder");
+        Map<String, Long> perFolder = new LinkedHashMap<String, Long>();
+        long fmax = 1;
+        for (Folder f : folders) {
+            long n = 0;
+            for (VideoItem v : videos) if (f.id.equals(v.folderId)) n += v.totalViews();
+            perFolder.put(f.name, n);
+            fmax = Math.max(fmax, n);
+        }
+        for (Map.Entry<String, Long> e : perFolder.entrySet()) {
+            body.addView(barRow(a, e.getKey(), compact(e.getValue()) + " views", (int) (e.getValue() * 100 / fmax), 0xFFA78BFA));
+        }
+
+        section(a, body, "Top videos");
+        List<VideoItem> top = new ArrayList<VideoItem>(videos);
+        Collections.sort(top, new Comparator<VideoItem>() {
+            @Override public int compare(VideoItem x, VideoItem y) { return Long.compare(y.totalViews(), x.totalViews()); }
+        });
+        long tmax = top.isEmpty() ? 1 : Math.max(1, top.get(0).totalViews());
+        for (int i = 0; i < Math.min(5, top.size()); i++) {
+            VideoItem v = top.get(i);
+            if (v.totalViews() == 0) break;
+            body.addView(barRow(a, (i + 1) + ".  " + v.title, compact(v.totalViews()) + " views", (int) (v.totalViews() * 100 / tmax), 0xFFF472B6));
+        }
+    }
+
+    static String compact(long n) {
+        if (n >= 1000000) return String.format(java.util.Locale.US, "%.1fM", n / 1000000f);
+        if (n >= 10000) return (n / 1000) + "K";
+        if (n >= 1000) return String.format(java.util.Locale.US, "%.1fK", n / 1000f);
+        return String.valueOf(n);
     }
 
     /** When each post happened: every ticked platform, or the publish date when nothing is ticked. */

@@ -96,7 +96,20 @@ public class Reminders extends BroadcastReceiver {
             Integer n = perFolder.get(name);
             perFolder.put(name, n == null ? 1 : n + 1);
         }
-        if (today + overdue == 0) return null;
+        // Growth check-ins: 1 day and 7 days after a video was posted somewhere.
+        int growth = 0;
+        long now = System.currentTimeMillis(), day = 86400000L;
+        for (VideoItem v : videos) {
+            for (Map.Entry<String, Long> e : v.postedOn.entrySet()) {
+                long age = now - e.getValue();
+                boolean window = (age >= day && age < 2 * day) || (age >= 7 * day && age < 8 * day);
+                long[] m = v.metrics.get(e.getKey());
+                if (window && (m == null || m[3] < now - day / 2)) { growth++; break; }
+            }
+        }
+        if (today + overdue == 0 && growth == 0) return null;
+        String growthLine = growth == 0 ? "" : "Update stats for " + growth + (growth == 1 ? " video" : " videos") + " you posted (open Studio \u2192 Growth)";
+        if (today + overdue == 0) return new String[]{"Time to check your numbers \uD83D\uDCC8", growthLine};
         String title;
         if (today > 0) title = today + (today == 1 ? " video" : " videos") + " to post today";
         else title = overdue + (overdue == 1 ? " video is" : " videos are") + " overdue";
@@ -106,6 +119,7 @@ public class Reminders extends BroadcastReceiver {
             if (sb.length() > 0) sb.append("  \u00B7  ");
             sb.append(e.getKey()).append(": ").append(e.getValue());
         }
+        if (!growthLine.isEmpty()) sb.append("\n").append(growthLine);
         return new String[]{title, sb.toString()};
     }
 

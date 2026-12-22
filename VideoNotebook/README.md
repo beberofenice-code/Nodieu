@@ -5,6 +5,15 @@ The Nodieu logo is a tilted neon-blue notebook with a black-and-violet screen an
 A black home screen with premium violet folder cards, and a dark poster-style library for your videos. Published videos get an emerald border; drafts get an amber "Draft" badge.
 
 ## Features
+## New in 2.0
+- **Production board**: every video moves through *Script → Translate → Record dub → Edit → Thumbnail → Ready → Posted*. Open it from the board button in a folder, the home **Production** card, or ⋮ → Production board. Tap → to move a video on; long-press to pick any stage. Videos from before 2.0 start as *Ready*; new ones start at *Script*.
+- **Studio** (Studio button in a video's quick panel or details): stage, original script and your dub/translation (word count and reading time), publishing kit (episode, YouTube title/description/tags with character counters, Facebook caption, Copy buttons, *Fill from folder template*), thumbnail frame picker (use as poster or save as an image) and growth numbers.
+- **Calendar** (calendar button on home): month view with planned and posted dots; tap a day to see it, plan a video on it, long-press to move it. **Auto-schedule** a folder on the weekdays you post. A week strip on the home screen shows this week.
+- **Captions & templates** per folder: YouTube title, description, tags and Facebook caption with `{title}`, `{n}` (episode) and `{folder}`.
+- **Growth**: views, likes and comments per platform; Statistics shows totals, views per platform and folder, top videos, and a **monthly goal** ring. The daily reminder nudges you 1 and 7 days after posting.
+- **Widget**: long-press your phone's home screen → Widgets → Nodieu for the Up next video, videos due today and your streak.
+- **Archive** folders (long-press a folder), **Trash** with 30 days to restore (⋮ → Trash), **search everywhere** (search button on home), a **welcome tour**, publish sounds and haptics (⋮ → Sounds) and confetti when a folder hits 100%.
+
 - **Premium home screen**: the header blends into your home color; a greeting with today's date; an overview card with a progress ring (published of total), posts this week, your streak and videos due today (tap it for Statistics); a big **Up next** card that opens your next video in one tap; and glass folder cards with a soft glow in each folder's color, a progress ring and the folder's next video.
 - **Folders**: the home screen shows your folders as wide cards with their names. **Tagalog Dub** folders are premium blue, **English Dub** folders are premium red, and **Geography** folders are green with a globe logo (a *Geography* folder is created for you once). Tap one to see its videos; ← goes back. Create with **+ New folder** or the folder button; long-press (or ⋮) a folder to rename, change type, or delete it (its videos move to *Unsorted*, nothing is deleted). Move a video with **Folder** in its detail sheet or *Move to folder* in its quick menu.
 - **Rainbow sphere**: a softly turning, glowing rainbow sphere floats in the bottom-left of the home screen. Tap it and three numbered spheres fly out:
