@@ -37,6 +37,10 @@ func shots(a: Array) -> void:
 	g.open_sheet(); await wait(.5); await shot(d + "g6.png"); g.close_sheet(); g.jump("catch"); await wait(.6); await shot(d + "g7.png")
 	g.begin(int(a[2]) if a.size() > 2 else 46); g.go(); await wait(1.); await shot(d + "g8a.png"); g.enter(0, g.rooms()); await wait(1.); await shot(d + "g8b.png"); g.enter(3); await wait(1.5); await shot(d + "g8.png")
 
+func one(a: Array) -> void: # pictures of mission 1
+	g.begin(1); g.go(); g.cr.age = -999.; await wait(1.5); await shot(a[1] + "/m0.png"); g.me.p = Vector2(-.6, -2.2); g.yaw = 0.; await wait(.5); await shot(a[1] + "/m1.png"); g.enter(0, g.rooms()); await wait(1.); await shot(a[1] + "/m2.png")
+	for i in [1, 4, 5]: g.enter(i); await wait(1.); await shot(a[1] + "/m%d.png" % (i + 2))
+	g.me.p = Vector2(-.5, -3.2); g.yaw = 0.; await wait(.8); await shot(a[1] + "/m8.png"); g.menu(); await wait(.5); await shot(a[1] + "/m9.png")
 func tour(a: Array) -> void: # pictures of buildings, hallways and room doors: tour <folder> <yards|halls|doors> <from> <to>
 	for i in range(int(a[3]), int(a[4])):
 		g.begin(i * 5 + 1 if a[2] != "doors" else i * 9 % 100 + 1); g.go(); g.cr.age = -999.; g.dark = 0.
@@ -44,12 +48,27 @@ func tour(a: Array) -> void: # pictures of buildings, hallways and room doors: t
 		if a[2] == "doors":
 			g.enter(i % 4 + 1); var q: Dictionary = g.zone.h.doors[0]; g.yaw = atan2(-q.dx, -q.dz) + .25; g.me.ry = g.yaw + PI
 		await wait(.8); await shot("%s/%s%d.png" % [a[1], a[2], i])
+func mission1(_a) -> void: # from the street to the end, all inside the Therapy Center
+	g.begin(1); g.go(); g.cr.age = -9999.; ok("starts in front of the Therapy Center", g.me.zi == Mind.OUTSIDE and g.zone.h.name == "THERAPY CENTER")
+	var q: Dictionary = g.zone.h.doors[0]; touch(0, Vector2(150, 250), true); drag(0, Vector2(150, 180), Vector2(0, -70))
+	for i in 160:
+		if g.me.zi != Mind.OUTSIDE: break
+		g.yaw = atan2(g.me.p.x - q.x, g.me.p.y - q.z); await wait(.05)
+	touch(0, Vector2.ZERO, false); await wait(.6); ok("walking into the front door is enough to get inside", g.me.zi == 0)
+	for i in g.rooms(): stand(i); ok("door says " + g.L.rooms[i], await opt("Open: " + g.L.rooms[i])); g.use(); await wait(.7); ok("room is inside", not g.zone.out and g.me.zi == i + 1); stand(0); ok("back", await opt("Back to")); g.use(); await wait(.7)
+	for i in g.L.at.size():
+		g.enter(int(g.L.at[i]) + 1)
+		for c in g.zone.clues: if c.k == i: g.me.p = Vector2(c.x, c.z)
+		ok("clue %d" % (i + 1), await opt("Read")); g.use()
+	g.enter(g.rooms()); q = g.zone.h.lock; g.me.p = Vector2(q.x, q.z); ok("lock is in the " + g.L.rooms[-1], await opt("Open the lock")); g.use()
+	for ch in "307": for b in g.ui.w.puzzle.row.get_children(): if b.text == ch: press(b)
+	press(g.ui.w.puzzle.foot.get_child(1)); await wait(.3); g.enter(0); stand(g.rooms()); ok("front door opens", await opt("Get out")); g.use(); await wait(.3); ok("mission 1 is finished", g.mode == "end")
 func play(_a) -> void:
 	g.begin(5); ok("title is shown", g.ui.screens.title.visible); g.go(); var s: Vector2 = get_viewport().get_visible_rect().size
 	var p0: Vector2 = g.me.p; var fw := Vector2(-sin(g.yaw), -cos(g.yaw)); touch(0, Vector2(150, 250), true); drag(0, Vector2(150, 190), Vector2(0, -60)); await wait(.8); ok("left thumb walks forward (%.2f m)" % (g.me.p - p0).dot(fw), (g.me.p - p0).dot(fw) > .5)
 	var y0: float = g.yaw; touch(1, Vector2(s.x * .6, 150), true); drag(1, Vector2(s.x * .7, 150), Vector2(100, 0)); ok("right thumb turns at the same time", absf(g.yaw - y0 + .62) < .01 and g.walk_finger == 0); touch(1, Vector2.ZERO, false)
 	touch(2, g.ui.w.run.get_global_rect().get_center(), true); ok("run button works while walking", g.run_on); touch(2, Vector2.ZERO, false); touch(0, Vector2.ZERO, false); ok("letting go stops", g.stick == Vector2.ZERO)
-	ok("starts outside", g.me.zi == Mind.OUTSIDE); stand(0); ok("front door lets you in", await opt("Go in")); g.use(); await wait(.7); ok("and you are in the hallway", g.me.zi == 0 and g.zone.h.doors.size() == g.rooms() + 1)
+	ok("starts outside", g.me.zi == Mind.OUTSIDE); stand(0); await wait(.9); ok("and you are in the hallway", g.me.zi == 0 and g.zone.h.doors.size() == g.rooms() + 1)
 	stand(g.rooms()); ok("the front door is locked behind you", await opt("It is locked")); stand(0); await wait(.2)
 	for i in g.rooms():
 		stand(i); ok("door says " + g.L.rooms[i], await opt("Open: " + g.L.rooms[i])); g.use(); await wait(.7); ok("and leads there, with one door", g.me.zi == i + 1 and g.zone.h.doors.size() == 1); stand(0); ok("and back", await opt("Back to the hallway")); g.use(); await wait(.7); ok("to the same door", g.me.p.distance_to(Vector2(g.zone.h.doors[i].x, g.zone.h.doors[i].z)) < 2.)

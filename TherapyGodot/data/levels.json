@@ -4,22 +4,22 @@
   "title": "The Gates Close",
   "area": "Therapy Center",
   "type": "Observation",
-  "goal": "Get inside the hospital before the shadows at the gate reach you.",
+  "goal": "The front door of the Therapy Center locks behind you. Find the way out.",
   "puzzle": "The front door has a clock lock with two loose hands. Set the correct time to open it.",
   "clues": [
-   "Scratched on the gate: \"I came when it stopped.\"",
-   "Through the hall window you can see a big clock. It does not move."
+   "Scratched on the wall: \"I came when it stopped.\"",
+   "The big clock in the entrance hall has stopped. Look at its hands."
   ],
-  "solution": "Set the lock to 3:07, the time on the stopped hall clock.",
+  "solution": "Set the lock to 3:07, the time on the stopped clock in the entrance hall.",
   "gives": [
    "Flashlight"
   ],
   "letter": "",
   "rooms": [
-   "Front gates",
+   "Reception desk",
    "Elevator lobby",
    "Children's playroom",
-   "Main building at night",
+   "Waiting room",
    "Entrance hall"
   ],
   "at": [

@@ -45,7 +45,9 @@ func setup(file: String, names: Array, tier: float) -> void:
 		var o := Pack.node(p.mesh(r), r.cast > 0); o.material_override = Pack.material(r.tx, false); add_child(o)
 	for s in h.signs: sign_board(s)
 	for i in names.size():
-		var q: Dictionary = h.doors[i]; var m := door(names[i], true, q.dx != 0 and names.size() > 1); add_child(m); m.position = Vector3(q.px, 0, q.pz); m.rotation.y = q.ry
+		var q: Dictionary = h.doors[i]
+		if h.start: var s := plate(names[i], 1.5, .4, true); add_child(s); s.position = Vector3(q.px, 2.66, q.pz + .12); continue # the front door stands open
+		var m := door(names[i], true, q.dx != 0 and names.size() > 1); add_child(m); m.position = Vector3(q.px, 0, q.pz); m.rotation.y = q.ry
 		if names[i] == "WAY OUT": opened = m; shut = door("LOCKED", false); add_child(shut); shut.transform = m.transform
 	for q in h.hides:
 		if names.size(): put(thing("bush" if out else "wardrobe"), q, .05)

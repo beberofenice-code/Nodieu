@@ -47,8 +47,14 @@ P.facade = (g, m = 'brick', fl = 2, w = 9, roof = 'f', sign = '') => { // the fr
   if (sign) { g.b(Math.min(w - .4, 6.4), .95, .12, 0, 2.95, .06, .2); g.txt(sign, Math.min(w - .6, 6.2), .8, 0, 3.42, .14, '#08090b', '#ffffff', 1); }
   g.b(.1, .12, .3, 1, 2.2, .15, .15); g.s(.12, 1, 2.12, .3, 'glow'); g.l(1, 2.2, 1, .7); if (!sign) return; g.b(.1, .12, .3, -1, 2.2, .15, .15); g.s(.12, -1, 2.12, .3, 'glow'); g.b(2.2, .06, 1.1, 0, 0, .55, 'stone');
 };
+/* A big clock that stopped at 3:07, the answer of level 1. */
+P.stopclock = g => { g.c(.5, .5, .06, 0, 1.5, 0, .2, 28, 90); g.c(.44, .44, .03, 0, 1.515, .04, .95, 28, 90); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; g.b(.03, i % 3 ? .05 : .1, .01, Math.sin(a) * .37, 1.53 + Math.cos(a) * .37 - (i % 3 ? .025 : .05), .07, 'black', 0, 0, -i * 30); } for (const [deg, len, w] of [[93.5, .21, .05], [42, .32, .03]]) { const a = deg * Math.PI / 180; g.b(w, len, .012, Math.sin(a) * len / 2, 1.53 + Math.cos(a) * len / 2 - len / 2, .085, 'black', 0, 0, -deg); } };
+/* The open front door: light from the hallway, and the door standing inwards at the side. */
+P.entrance = g => { g.b(1.5, 2.42, .1, 0, 0, 0, .2); g.b(1.2, 2.2, .06, 0, 0, .04, 'glow'); g.b(.08, 2.2, .75, -.62, 0, .4, 'wood', -14); g.b(1.5, .05, 1.2, 0, 0, .6, 'stone'); g.l(0, 1.5, 1.3, 1.1); };
+/* Level 1 happens completely inside the Therapy Center. */
+export const change = { 1: { rooms: { 'Front gates': 'Reception desk', 'Main building at night': 'Waiting room' }, goal: 'The front door of the Therapy Center locks behind you. Find the way out.', clues: ['Scratched on the wall: "I came when it stopped."', 'The big clock in the entrance hall has stopped. Look at its hands.'], solution: 'Set the lock to 3:07, the time on the stopped clock in the entrance hall.' } };
 const B1 = [ // sign, wall, floors, width, roof, street in front, hall: floor, wall, lamp, end wall, between the doors
-  ['THERAPY CENTER', 'plaster', 3, 13, 'f', 'out(grass,.018); path(2.4,0,cobble); ifence(8) -9,3 9,3; lamp -3,1 3,-3; tree(7) -11,-4 11,-6; bench 5,-3.6', 'check', 'plaster', 'fluor', 'clock B0 @1.4', 'chair'],
+  ['THERAPY CENTER', 'plaster', 3, 13, 'f', 'out(grass,.018); path(2.4,0,cobble); ifence(8) -9,3 9,3; lamp -3,1 3,-3; tree(7) -11,-4 11,-6; bench 5,-3.6', 'check', 'plaster', 'fluor', 'stopclock B0 @.3', 'chair'],
   ['TREATMENT BASEMENT', 'concrete', 2, 11, 'f', 'out(asphalt,.024); lamp 4,0; dump -6,-3.6; ambul 7,-1,60; barrier(DANGER) -3.4,1,15; blood(.6) 1.6,-2', 'tile', 'tile', 'fluor', 'poster(SILENCE) B0 @1.3', 'iv'],
   ['KITCHENS', 'brick', 2, 10, 'f', 'out(cobble,.02); lamp -4,0; crate 4,-4.6; barrel 5,-4; bags -4.6,-4.4; can -3.4,-4.6', 'tile', 'plaster', 'bulb', 'pic B0 @1.4', 'crate'],
   ['RESTAURANTS', 'brick', 2, 12, 'f', 'street(8); lamp -4.6,2 4.6,-3; car 3,3,180; bench -5,-3.6', 'check', 'paper', 'pend', 'menu B0', 'chair'],
@@ -71,7 +77,7 @@ const B1 = [ // sign, wall, floors, width, roof, street in front, hall: floor, w
 const wall = b => b[1] === 'cloth' ? 'cloth' : b[1], inside = { timber: 'wood' };
 const doorAt = (x, z, dx, dz, px, pz) => ({ x, z, dx, dz, px, pz, ry: Math.atan2(-dx, -dz) });
 const strip = l => l.replace(/(^|;)\s*(door|ddoor|sdoor|ajar|lit|doorway)\b[^;]*/g, '');
-export function yard(area, paper) { const b = B1[area]; return pack({ n: 900 + area, name: b[0], paper, layout: `${b[5]}; facade(${b[1]},${b[2]},${b[3]},${b[4]},${b[0]}) 0,-6` }, 1, {}, () => [doorAt(0, -5.4, 0, -1, 0, -5.93)], { start: { x: -1.5, z: 4.5 }, hides: [] }); }
+export function yard(area, paper) { const b = B1[area]; return pack({ n: 900 + area, name: b[0], paper, layout: `${b[5]}; facade(${b[1]},${b[2]},${b[3]},${b[4]},${b[0]}) 0,-6; entrance 0,-5.95` }, 1, {}, () => [doorAt(0, -5.4, 0, -1, 0, -5.93)], { start: { x: -1.5, z: 4.5 }, hides: [] }); }
 export function hall(area, k, paper) {
   const b = B1[area], w = 4.8, side = Math.ceil(k / 2), len = 5.6 + 3.4 * (side - 1), h = b[8] === 'chand' ? 3.8 : 3.1, wl = inside[b[7]] || b[7], z = i => len / 2 - 2.5 - 3.4 * i, D = []; for (let i = 0; i < k; i++) { const e = i % 2 ? 1 : -1, q = z(i >> 1); D.push(doorAt(e * (w / 2 - .55), q, e, 0, e * (w / 2 - .06), q)); } D.push(doorAt(0, len / 2 - .55, 0, 1, 0, len / 2 - .06));
   let l = `room(${w},${len},${h},${b[6]},${wl}); ${b[9]}`; for (let i = 0; i < side; i++) { l += `; ${b[8]}(${h}) 0,${z(i).toFixed(2)}`; if (i) l += `; ${b[10]} L${(z(i) + 1.7).toFixed(2)}; ${b[10]} R${(z(i) + 1.7).toFixed(2)}`; }

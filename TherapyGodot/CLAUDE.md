@@ -5,7 +5,7 @@ Horror game for phones, always landscape. All screens and nodes are made in code
 ## Control Godot
 - Get Godot and the Android tools (once per machine): `./get-godot.sh`, then `G=~/godot-tools/godot`
 - After adding or changing files: `$G --headless --import`
-- Tests, all without a screen (`T="$G --headless res://tests/test.tscn --"`): `$T play`, `$T puzzles`, `$T rooms 1 100`, `$T hunt 30`
+- Tests, all without a screen (`T="$G --headless res://tests/test.tscn --"`): `$T play`, `$T mission1`, `$T puzzles`, `$T rooms 1 100`, `$T hunt 30`
 - Two players: `$T host` prints a code, then `$T join CODE` in a second shell
 - Pictures: `xvfb-run -a $G --rendering-driver opengl3 --audio-driver Dummy --resolution 1266x585 res://tests/test.tscn -- shots FOLDER 46`
 - Android app: `$G --headless --export-debug Android therapy.apk`

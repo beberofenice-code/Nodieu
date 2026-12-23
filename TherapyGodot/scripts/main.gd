@@ -121,7 +121,7 @@ func build() -> void:
 	var ma := VBoxContainer.new(); v.add_child(ma); ui.w.mates = ma; ma.hide(); var j := ui.line(ma); ui.w.join = j
 	ui.button("Make a room", j, func(): ui.w.netmsg.text = net.make(); together(), "make"); var code := LineEdit.new(); code.max_length = 4; code.placeholder_text = "CODE"; code.custom_minimum_size = Vector2(92, 42); j.add_child(code); ui.w.codein = code
 	ui.button("Join", j, func(): ui.w.netmsg.text = net.join(code.text.strip_edges()); together())
-	var pa := ui.line(ma); ui.w.party = pa; ui.label("", "Hud", pa, "crew").custom_minimum_size.x = 330; ui.button("Leave", pa, func(): net.leave(); together()); ui.label("", "Small", ma, "netmsg"); ui.label("Jump scares, blood and loud sounds.", "Small", v)
+	var pa := ui.line(ma); ui.w.party = pa; ui.label("", "Hud", pa, "crew").custom_minimum_size.x = 330; ui.button("Leave", pa, func(): net.leave(); together()); ui.label("", "Small", ma, "netmsg"); ui.label("Jump scares, blood and loud sounds. Version %s" % ProjectSettings.get_setting("application/config/version"), "Small", v)
 	var s := ui.screen("levels", ui.INK); v = ui.column(s); var h := ui.line(v); ui.label("Levels", "Head", h, "", false).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.button("", h, func(): save.all = not save.all; keep(); show_levels(), "all"); ui.button("Back", h, menu)
 	var sc := ScrollContainer.new(); sc.size_flags_vertical = Control.SIZE_EXPAND_FILL; sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; v.add_child(sc); var gr := GridContainer.new(); gr.columns = 3; gr.size_flags_horizontal = Control.SIZE_EXPAND_FILL; gr.add_theme_constant_override("h_separation", 14); gr.add_theme_constant_override("v_separation", 18); sc.add_child(gr); ui.w.areas = gr
@@ -209,14 +209,14 @@ func begin(n: int, run := -1) -> void:
 func go() -> void:
 	if mode != "play" or not moving or not ui.screens.title.visible: return
 	moving = false; ui.show_only(""); ui.w.hud.show(); hud()
-	if lv == 1: say("Walk to the front door and go in. Every room has its own door in the hallway.", 7)
+	if lv == 1: say("Walk through the open front door. Every room has its own door in the hallway.", 4)
 func hud() -> void:
 	var n: int = L.clues.size(); var got := 0
 	for i in n: got += cl >> i & 1
 	ui.w.goal.text = "The front door is open. Get out." if sv else "Go in through the front door" if me.zi == Mind.OUTSIDE else ("Clues %d of %d" % [got, n] if got < n else "Open the lock: %s" % L.rooms[rooms() - 1]); ui.w.lives.text = "" if net.on() else "Lives %d" % lives
 func pass_door(to: int) -> void:
 	if moving: return
-	moving = true; snd.play("door"); let_go(); var r := rn; var tw := create_tween(); tw.tween_property(ui.w.fade, "modulate:a", 1., .2); await tw.finished
+	moving = true; say_t = 0.; snd.play("door"); let_go(); var r := rn; var tw := create_tween(); tw.tween_property(ui.w.fade, "modulate:a", 1., .2); await tw.finished
 	if mode == "play" and rn == r: enter(to, 0 if to > 0 else (me.zi - 1 if me.zi != Mind.OUTSIDE else rooms())); hud(); moving = false
 	create_tween().tween_property(ui.w.fade, "modulate:a", 0., .25)
 func opened() -> void: sv = 1; close_sheet(); hud(); say("The lock is open. Go back to the hallway and out through the front door.", 6); snd.play("good"); cr.t = minf(cr.t, 2.)
@@ -409,6 +409,7 @@ func play(dt: float) -> void:
 		if left.size() < all.size() and down: complete()
 		elif t.size() and left.size() and down: failed()
 		if mode != "play": return
+	if me.zi == Mind.OUTSIDE and not moving and me.p.distance_to(Vector2(zone.h.doors[0].x, zone.h.doors[0].z)) < .8: pass_door(0) # walking into the open front door is enough
 	act = options(); var b: Round = ui.w.act; b.visible = act.size() > 0
 	if act.size():
 		if b.text != act.t: b.text = act.t; hold_t = 0.

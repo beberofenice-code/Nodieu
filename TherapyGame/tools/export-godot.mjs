@@ -9,7 +9,7 @@ const pack = (f, b) => { const raw = Buffer.from(b, 'base64'), z = zlib.gzipSync
 const only = process.env.ONLY?.split(',').map(Number), levels = []; let total = 0;
 for (let n = 1; n <= 100; n++) {
   if (only && !only.includes(n)) continue;
-  const r = await pg.evaluate(n => { const T = window.therapy, m = M[n - 1]; T.begin(n); const ls = T.list, cz = T.clueZones(), k = ls.length; T.menu(); return { level: { n, title: m.title, area: m.area, type: m.type, goal: m.goal, puzzle: m.puzzle, clues: m.clues, solution: m.solution, gives: m.gives, letter: m.letter, rooms: ls.map(s => s.name), at: cz, play: X.play(n) }, bins: ls.map((s, i) => X.room(s, n * 131 + i * 17, { clues: cz.filter(z => z === i).length, lock: i === k - 1 }, Math.floor((n - 1) / 5))) }; }, n);
+  const r = await pg.evaluate(n => { const T = window.therapy, w = X.change[n], m = { ...M[n - 1], ...w }; T.begin(n); const ls = T.list.map(s => { const to = S.find(q => q.name === w?.rooms[s.name]) || s; return n === 1 ? { ...to, layout: to.layout.replace(/(^|;)\s*clock [^;]*/, '; stopclock B0 @.6') } : to; }), cz = T.clueZones(), k = ls.length; T.menu(); return { level: { n, title: m.title, area: m.area, type: m.type, goal: m.goal, puzzle: m.puzzle, clues: m.clues, solution: m.solution, gives: m.gives, letter: m.letter, rooms: ls.map(s => s.name), at: cz, play: X.play(n) }, bins: ls.map((s, i) => X.room(s, n * 131 + i * 17, { clues: cz.filter(z => z === i).length, lock: i === k - 1 }, Math.floor((n - 1) / 5))) }; }, n);
   r.bins.forEach((b, i) => total += pack(`rooms/${n}_${i}.bin`, b)); levels.push(r.level);
 }
 total += pack('rooms/menu.bin', await pg.evaluate(() => X.menu({ ...S[0], layout: S[0].layout.replace('lamp -2.6,-5', 'lamp -2.6,-5; lamp 3.4,4.6') })));
