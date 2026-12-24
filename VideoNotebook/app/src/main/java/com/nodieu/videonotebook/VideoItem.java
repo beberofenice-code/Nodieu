@@ -11,6 +11,8 @@ import java.util.Map;
 public class VideoItem {
     public String id;
     public String uri;
+    /** The clean video, when uri points to a copy with a watermark. Empty = no watermark. */
+    public String originalUri = "";
     public String title;
     public String note;
     public boolean published;
@@ -30,6 +32,7 @@ public class VideoItem {
         JSONObject o = new JSONObject();
         o.put("id", id);
         o.put("uri", uri);
+        o.put("originalUri", originalUri);
         o.put("title", title);
         o.put("note", note);
         o.put("published", published);
@@ -49,6 +52,7 @@ public class VideoItem {
         VideoItem v = new VideoItem();
         v.id = o.optString("id");
         v.uri = o.optString("uri");
+        v.originalUri = o.optString("originalUri", "");
         v.title = o.optString("title");
         v.note = o.optString("note");
         v.published = o.optBoolean("published");

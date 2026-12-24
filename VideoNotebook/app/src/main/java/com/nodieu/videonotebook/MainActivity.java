@@ -122,6 +122,7 @@ public class MainActivity extends Activity {
     private final TextView[] navLabels = new TextView[3];
     private VideoAdapter adapter;
     private SphereMenu sphereMenu;
+    private VideoTools tools;
 
     // Detail sheet currently open (if any) and how to redraw it after a change.
     private Dialog sheet;
@@ -251,6 +252,7 @@ public class MainActivity extends Activity {
             });
         }
 
+        tools = new VideoTools(this);
         adapter = new VideoAdapter();
         grid.setAdapter(adapter);
         grid.setOnItemClickListener(new AdapterView.OnItemClickListener() {
@@ -323,12 +325,12 @@ public class MainActivity extends Activity {
 
         fab.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
-                if (currentFolder == null) showFolderDialog(null); else pickVideo();
+                if (currentFolder == null) showFolderDialog(null); else showAddMenu(v);
             }
         });
         emptyAdd.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
-                if (currentFolder == null) showFolderDialog(null); else pickVideo();
+                if (currentFolder == null) showFolderDialog(null); else showAddMenu(v);
             }
         });
         findViewById(R.id.searchBtn).setOnClickListener(new View.OnClickListener() {
@@ -372,6 +374,7 @@ public class MainActivity extends Activity {
         super.onDestroy();
         main.removeCallbacks(snackTimeout);
         if (snackCommit != null) { snackCommit.run(); snackCommit = null; }
+        if (tools != null) tools.stop();
         if (sheet != null) sheet.dismiss();
         if (panel != null) panel.dismiss();
         if (quick != null) quick.dismiss();
@@ -639,6 +642,103 @@ public class MainActivity extends Activity {
     // Adding a video
     // =====================================================================
 
+    private void showAddMenu(View anchor) {
+        PopupMenu m = new PopupMenu(this, anchor);
+        m.getMenu().add(0, 1, 0, "Video from phone");
+        m.getMenu().add(0, 2, 1, "Video from link");
+        m.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
+            @Override public boolean onMenuItemClick(MenuItem item) {
+                if (item.getItemId() == 1) pickVideo(); else addFromLink();
+                return true;
+            }
+        });
+        m.show();
+    }
+
+    private void addFromLink() {
+        tools.askLink(new VideoTools.Done() {
+            @Override public void onSaved(Uri uri, String title, long size) {
+                final VideoItem v = newVideo(uri, title, size);
+                videos.add(v);
+                save();
+                showSnack("Saved \u201C" + v.title + "\u201D", null, null);
+                int pos = shown.indexOf(v);
+                if (pos >= 0) grid.smoothScrollToPosition(pos);
+            }
+        });
+    }
+
+    private VideoItem newVideo(Uri uri, String title, long size) {
+        VideoItem v = new VideoItem();
+        v.id = UUID.randomUUID().toString();
+        v.uri = uri.toString();
+        v.title = title;
+        v.note = "";
+        v.platforms = DEFAULT_PLATFORMS;
+        v.folderId = currentFolder == null ? "" : currentFolder;
+        v.sizeBytes = size;
+        v.createdAt = System.currentTimeMillis();
+        return v;
+    }
+
+    /** Makes a copy with the watermark burned in and points this video at it. The original is kept. */
+    private void askWatermark(final VideoItem v) {
+        final boolean marked = !v.originalUri.isEmpty();
+        final String clean = marked ? v.originalUri : v.uri;
+        Runnable remove = !marked ? null : new Runnable() {
+            @Override public void run() {
+                if (sheet != null) sheet.dismiss();
+                useFile(v, clean, "", sizeOf(Uri.parse(clean)), "Back to the video without watermark");
+            }
+        };
+        tools.askWatermark(Uri.parse(clean), v.title, remove, new VideoTools.Done() {
+            @Override public void onSaved(Uri uri, String title, long size) {
+                // Close the sheet: its player still shows the old file, and it would cover the Undo bar.
+                if (sheet != null) sheet.dismiss();
+                useFile(v, uri.toString(), clean, size, "Watermark added");
+            }
+        });
+    }
+
+    private void useFile(final VideoItem v, String uri, String original, long size, String message) {
+        final String oldUri = v.uri, oldOriginal = v.originalUri;
+        final long oldSize = v.sizeBytes;
+        v.uri = uri;
+        v.originalUri = original;
+        v.sizeBytes = size;
+        save();
+        showSnack(message, new Runnable() {
+            @Override public void run() {
+                v.uri = oldUri;
+                v.originalUri = oldOriginal;
+                v.sizeBytes = oldSize;
+                save();
+            }
+        }, null);
+    }
+
+    private long sizeOf(Uri uri) {
+        Cursor c = null;
+        try {
+            c = getContentResolver().query(uri, null, null, null, null);
+            if (c != null && c.moveToFirst()) {
+                int s = c.getColumnIndex(OpenableColumns.SIZE);
+                if (s >= 0 && !c.isNull(s)) return c.getLong(s);
+            }
+        } catch (Exception e) {
+            // Size is just nice-to-have.
+        } finally {
+            if (c != null) c.close();
+        }
+        return 0;
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode == VideoTools.REQ_STORAGE) tools.onPermissionResult(results);
+    }
+
     private void pickVideo() {
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         i.addCategory(Intent.CATEGORY_OPENABLE);
@@ -654,6 +754,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == VideoTools.REQ_LOGO && resultCode == RESULT_OK && data != null && data.getData() != null) {
+            tools.onLogoPicked(data.getData());
+            return;
+        }
         if (requestCode != REQ_PICK || resultCode != RESULT_OK || data == null || data.getData() == null) return;
         Uri uri = data.getData();
         try {
@@ -664,7 +768,7 @@ public class MainActivity extends Activity {
         }
 
         for (VideoItem v : videos) {
-            if (uri.toString().equals(v.uri)) {
+            if (uri.toString().equals(v.uri) || uri.toString().equals(v.originalUri)) {
                 showSnack("That video is already in your library", null, null);
                 return;
             }
@@ -687,16 +791,7 @@ public class MainActivity extends Activity {
             if (c != null) c.close();
         }
 
-        VideoItem v = new VideoItem();
-        v.id = UUID.randomUUID().toString();
-        v.uri = uri.toString();
-        v.title = name.replaceAll("\\.[^.]+$", "").replaceAll("[_-]+", " ").trim();
-        v.note = "";
-        v.platforms = DEFAULT_PLATFORMS;
-        v.folderId = currentFolder == null ? "" : currentFolder;
-        v.sizeBytes = size;
-        v.createdAt = System.currentTimeMillis();
-        showEditDialog(v, true);
+        showEditDialog(newVideo(uri, name.replaceAll("\\.[^.]+$", "").replaceAll("[_-]+", " ").trim(), size), true);
     }
 
     // =====================================================================
@@ -951,7 +1046,9 @@ public class MainActivity extends Activity {
 
     private void releaseAccess(VideoItem v) {
         try {
-            getContentResolver().releasePersistableUriPermission(Uri.parse(v.uri), Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            // Only the picked file has a permission to give back, not the watermarked copy we made.
+            String picked = v.originalUri.isEmpty() ? v.uri : v.originalUri;
+            getContentResolver().releasePersistableUriPermission(Uri.parse(picked), Intent.FLAG_GRANT_READ_URI_PERMISSION);
         } catch (Exception e) {
             // Nothing to release.
         }
@@ -1195,6 +1292,15 @@ public class MainActivity extends Activity {
         final TextView platBtn = (TextView) root.findViewById(R.id.sheetPlatBtn);
         platBtn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View b) { openPlatformPanel(v); }
+        });
+
+        final TextView markBtn = (TextView) root.findViewById(R.id.sheetWatermark);
+        markBtn.setText(v.originalUri.isEmpty() ? "Add watermark" : "Change or remove watermark");
+        markBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View b) {
+                try { if (video.isPlaying()) video.pause(); } catch (Exception ignored) { }
+                askWatermark(v);
+            }
         });
 
         final View[] moveBtns = new View[2];

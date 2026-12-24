@@ -147,6 +147,17 @@
                 android:textColor="@color/violet_light"
                 android:textSize="14sp" />
 
+            <TextView
+                android:id="@+id/sheetWatermark"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/chip_violet"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:textColor="@color/violet_light"
+                android:textSize="14sp" />
+
             <LinearLayout
                 android:id="@+id/sheetActions"
                 android:layout_width="match_parent"
